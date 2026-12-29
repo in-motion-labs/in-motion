@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 import { decode } from './data.mjs';
 import { readFile } from 'node:fs/promises';
 import { BufferSource, Input, MP4 } from 'mediabunny';
-const home = process.env.SITE_URL || 'http://127.0.0.1:8787/';
+const home = new URL('/garmin', process.env.SITE_URL || 'http://127.0.0.1:8787/').href;
 const csv =
   'Activity Type,Date,Time,Distance,Title,Total Ascent\n' +
   [
@@ -37,59 +37,33 @@ try {
     return url;
   };
   await page.goto(home);
+  const activities = 'https://connect.garmin.com/app/activities';
+  const manual = new URL('/garmin-csv-export', home).href;
+  for (const selector of ['footer .credits a[href*="garmin-csv-export"]', 'a.guide', '#showExport']) {
+    const href = await el(selector).evaluate((link) => link.href);
+    assert.equal(href.replace(/\.html$/, ''), manual);
+  }
+  await click('.guide');
+  await page.waitForURL(manual);
+  await page.goBack();
   await click('header [data-dialog=helpDialog]');
   assert.match(await el('#helpDialog').innerText(), /Video activities/);
-  assert.ok(await el('#exportDialog').isHidden());
+  const opened = page.context().waitForEvent('page');
   await click('#showExport');
+  const instructionsTab = await opened;
+  await instructionsTab.waitForURL(manual);
+  await instructionsTab.close();
   assert.ok(await el('#helpDialog').isHidden());
-  assert.match(await el('#exportDialog').innerText(), /Export CSV/);
-  await page.keyboard.press('Escape');
-  await click('.guide');
-  assert.ok(await el('#exportDialog').isVisible());
-  const activities = 'https://connect.garmin.com/app/activities';
-  const action = el('#exportDialog .primary:visible');
-  assert.equal(await action.getAttribute('id'), 'copyGarmin');
-  assert.equal(await el('#exportDialog a[href*="connect.garmin.com"]:visible').count(), 0);
-  assert.match(await el('#exportDialog').innerText(), /75% page zoom/);
-  // Keep the user's clipboard untouched during both copy tests.
-  await page.evaluate(() => {
-    const clipboard = {
-      async writeText(address) {
-        window.copied = address;
-      },
-    };
-    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
-  });
-  await click('#copyGarmin');
-  assert.equal(await page.evaluate(() => window.copied), activities);
-  assert.match(await el('#garminCopyStatus').innerText(), /Copied/);
-  await page.evaluate(() => {
-    navigator.clipboard.writeText = async () => {
-      throw new Error('Clipboard denied');
-    };
-  });
-  await click('#copyGarmin');
-  assert.match(await el('#garminCopyStatus').innerText(), /Press and hold/);
-  assert.equal(await el('#manualAddress').innerText(), activities);
-  assert.ok(await el('#manualAddress').isVisible());
-  await page.keyboard.press('Escape');
-  await click('.guide');
-  assert.ok(await el('#manualAddress').isHidden());
-  assert.match(await el('#garminCopyStatus').innerText(), /new tab/);
-  await page.evaluate(() => delete navigator.clipboard);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  assert.equal(await action.getAttribute('href'), activities);
-  assert.ok(await el('#copyGarmin').isHidden());
-  await page.setViewportSize({ width: 390, height: 844 });
   const guide = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
-  await guide.goto(new URL(await el('#exportDialog .supportLink').getAttribute('href'), home).href);
+  await guide.goto(manual);
+  assert.equal(await guide.locator('header .logo').evaluate((a) => a.href), new URL('/', home).href);
+  assert.equal(await guide.locator('header .plain').evaluate((a) => a.href.replace(/\.html\?/, '?')), home + '?via=guide');
   const guideLink = guide.locator('article li a:visible');
   assert.equal(await guideLink.getAttribute('href'), activities);
   await guide.setViewportSize({ width: 390, height: 844 });
   assert.equal(await guideLink.count(), 0);
   assert.equal(await guide.locator('.garminAddress:visible').innerText(), activities);
   await guide.close();
-  await page.keyboard.press('Escape');
   await el('#choose:enabled').waitFor();
   await el('#file').setInputFiles({
     name: 'Activities.csv',

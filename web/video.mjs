@@ -45,7 +45,7 @@ export async function renderMP4(recap, music, progress, signal) {
     }
   }
   if (!video)
-    throw Error('MP4 encoding is unavailable here. Try recent Chrome or Safari, or share a link or image.');
+    throw Error('MP4 encoding is unavailable here. Try recent Chrome or Safari, or save a PNG from Story gallery.');
   const ctx = video.getContext('2d', { alpha: false }),
     scene = surface(width, height);
   const story = film(scene, recap);

@@ -5,7 +5,7 @@ import { unzipSync } from 'fflate';
 import { chromium } from 'playwright-core';
 import { files, csv } from '../review/examples.mjs';
 
-const home = new URL(process.env.SITE_URL || 'http://127.0.0.1:8787/');
+const home = new URL('/garmin', process.env.SITE_URL || 'http://127.0.0.1:8787/');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const ctx = await browser.newContext({

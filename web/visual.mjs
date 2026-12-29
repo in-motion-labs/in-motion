@@ -22,15 +22,16 @@ export function poster(canvases, recap) {
     orange = '#ff602b',
     milk = '#fffee9',
     lime = '#d6ff45';
-  const [left, right, cover] = canvases;
+  const [left, right] = canvases;
+  const cycling = recap.d.profile?.leaders[0]?.name === 'Cycling';
   for (const [i, canvas] of canvases.entries()) {
     const {
-      art: { stadium, star, shoe, spark, type, curve },
+      art: { stadium, star, shoe, spark, type, curve, icon },
     } = film(canvas, recap);
     const c = canvas.getContext('2d');
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    c.fillStyle = [violet, orange, lime][i];
+    c.fillStyle = (cycling ? [violet, lime, orange] : [violet, orange, lime])[i];
     c.fillRect(0, 0, 1080, 1920);
     if (canvas === left) {
       stadium(415, 208, 294, 244, -0.53, 8, 57, [lime], 25, 0.87);
@@ -60,7 +61,8 @@ export function poster(canvases, recap) {
     } else {
       type('ACTIVITY RECAP', 540, 161, 610, 49, ink, 800, 0.13);
       type(recap.d.year, 540, 436, 920, 351, ink, 900, -0.068);
-      star(712, 911, 414, orange, 0.18, 16, 0.72);
+      if (cycling) star(658, 939, 395, '#ffbade', 0.18, 15, 0.78);
+      else star(712, 911, 414, orange, 0.18, 16, 0.72);
       for (let j = 0; j < 3; j++)
         curve(
           [
@@ -70,9 +72,10 @@ export function poster(canvases, recap) {
           ink,
           19,
         );
-      shoe(532, 981, -0.32, 1.17, milk, lime, violet, '#bda9ff');
+      if (cycling) icon('Cycling', .39, 548, 980, 1.13, -.18);
+      else shoe(532, 981, -0.32, 1.17, milk, lime, violet, '#bda9ff');
       spark(160, 724, 70, violet, 0.12);
-      spark(866, 1224, 62, ink, 0.12);
+      spark(866, 1224, 62, cycling ? lime : ink, 0.12);
       type('MY YEAR', 540, 1420, 770, 134, ink, 900, -0.034);
       type('IN MOTION', 540, 1586, 903, 144, ink, 900, -0.034);
       for (let j = 0; j < 7; j++)

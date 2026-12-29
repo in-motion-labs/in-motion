@@ -254,7 +254,7 @@ export function createGallery(onApply) {
     $('saveCards').hidden = editing;
     $('currentFrame').hidden = editing;
     $('galleryHint').textContent = editing
-      ? 'Only selected sports count toward your video and shared totals.'
+      ? 'Only selected sports count toward your video totals.'
       : period + '  ·  ' + cards.length + ' cards  ·  1080 × 1920';
     gallery.style.setProperty(
       '--columns',

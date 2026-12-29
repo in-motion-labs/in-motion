@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <!-- assistant:meta -->
+    <title>Make a Garmin Year in Review With an AI Assistant | In Motion</title>
+    <meta
+      name="description"
+      content="Get help turning a Garmin Connect CSV into a free year-in-review video and story cards. Open a prefilled prompt or copy it. Your workout file stays on your device."
+    />
+    <!-- /assistant -->
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./assistant.js"></script>
+  </head>
+  <body class="manual assistant">
+    <header class="wrap">
+      <a class="logo" href="./" aria-label="In Motion home">
+        <svg viewBox="0 0 56 40" aria-hidden="true">
+          <path fill="currentColor" d="M0 35 14 5h10L10 35Zm15 0L29 5h10L25 35Zm15 0L44 5h10L40 35Z" /></svg
+        >In Motion
+      </a>
+      <a class="plain" href="./garmin.html?via=assistant">Make a recap →</a>
+    </header>
+    <main class="wrap">
+      <div>
+        <!-- assistant:heading -->
+        <h1>Make a Garmin recap <em>with an assistant.</em></h1>
+        <p id="agentHint" class="lead">
+          Copy the message, open your assistant and paste it into a new chat. Your Garmin CSV stays on your device.
+        </p>
+        <!-- /assistant -->
+        <nav class="agentLinks" aria-label="Choose an assistant" aria-describedby="agentHint">
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-draft>ChatGPT</a>
+          <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" data-draft>Claude</a>
+          <a href="https://grok.com/" target="_blank" rel="noopener noreferrer" data-draft>Grok</a>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+          <a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">Perplexity</a>
+          <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot</a>
+        </nav>
+        <p id="agentStatus" role="status">You can also use any assistant that accepts pasted text.</p>
+      </div>
+      <aside aria-labelledby="promptTitle">
+        <div>
+          <h2 id="promptTitle">Your message</h2>
+          <!-- assistant:message -->
+          <p id="assistantPrompt">
+            Help me make a Garmin recap with In Motion. Ask which device and year to use.
+            Try the sample if you can browse. Guide me through exporting a full year from All Activities
+            and previewing my video. I’ll sign in and choose my CSV. Keep my file and login details out of chat.
+            Stop before sharing.<!-- assistant-guide -->
+          </p>
+          <!-- /assistant -->
+          <section class="promptActions" aria-label="Use this message">
+            <button class="primary" id="copyPrompt" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="13" rx="2" />
+                <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2" />
+              </svg>
+              Copy message
+            </button>
+            <button class="secondary" id="sharePrompt" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+              </svg>
+              Share
+            </button>
+          </section>
+          <small id="promptStatus" role="status">Only this text is copied. Your CSV stays on your device.</small>
+          <noscript>Select the message and copy it into your assistant.</noscript>
+        </div>
+      </aside>
+      <article>
+        <!-- assistant:steps -->
+        <h2>From Garmin Connect to video</h2>
+        <ol>
+          <li>
+            <h3>Export your activities</h3>
+            <p>
+              Sign in to Garmin Connect on the web yourself. In <strong>All Activities</strong>,
+              clear filters and scroll until you reach the previous year. Choose <strong>Export CSV</strong>
+              at the top of the list. On a phone, try desktop view.
+              <a href="./garmin-csv-export.html">See the full CSV guide</a>.
+            </p>
+          </li>
+          <li>
+            <h3>Open the CSV in your browser</h3>
+            <p>
+              Open <a href="./garmin.html?via=assistant">In Motion</a> on the device with your file.
+              Select <strong>Choose Garmin CSV</strong> and pick the English Activities export from Downloads.
+              You can also choose <strong>Play sample</strong> to try it without a file.
+            </p>
+          </li>
+          <li>
+            <h3>Check the preview</h3>
+            <p>
+              Check the year and distance units. Use <strong>Video activities</strong> to pick sports.
+              When you’re happy with the preview, choose <strong>Create MP4</strong> and then
+              <strong>Download MP4</strong>, or save individual cards from <strong>Story gallery</strong>.
+            </p>
+          </li>
+        </ol>
+        <!-- /assistant -->
+        <section class="troubleshoot">
+          <h2>What can an assistant do?</h2>
+          <p>
+            An assistant can explain these steps or explore the sample if it has browser access.
+            Using a shortcut grants no access to your device. An assistant that can see your screen
+            may see your activities. Pause screen sharing before signing in or opening personal files.
+          </p>
+          <h3>For assistants guiding a recap</h3>
+          <!-- assistant:guidance -->
+          <p>
+            Ask which year and device the person uses. For a hands-on walkthrough, use the sample.
+            Let the person sign in, select their CSV locally and review the preview themselves.
+            Keep credentials, files and private recap links out of the conversation.
+            Leave downloads and sharing to the person.
+          </p>
+          <!-- /assistant -->
+          <!-- agent-reference -->
+        </section>
+      </article>
+    </main>
+    <footer class="wrap">
+      <!-- assistant:footer -->
+      <span>In Motion is independent of Garmin.</span>
+      <a href="./garmin.html?via=assistant">Free Garmin year in review →</a>
+      <!-- /assistant -->
+    </footer>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 // One renderer for Node and the browser. All times are in frames at 30 fps.
 // The host supplies Canvas, Path2D and the original parsed typefaces.
-function createFilm({ c, Path2D, faces, d, history, locations, compact = false, adaptive = false, activityCards = false }) {
+function createFilm({ c, Path2D, faces, d, history, locations, compact = false, adaptive = false, activityCards = false, archive = false }) {
+  const source = archive ? 'IN MOTION' : 'GARMIN';
   const historyMode = Boolean(history),
     cityMode = Boolean(locations);
   const run = d.sports.find((s) => s.name === 'Running'),
@@ -532,8 +533,8 @@ function createFilm({ c, Path2D, faces, d, history, locations, compact = false, 
     rect(224, 239, 632, 85, green, 42);
     label(
       historyMode
-        ? (adaptive ? 'GARMIN CSV    /    ' : 'GARMIN    /    ') + timeline.period
-        : 'GARMIN   /   YEAR IN REVIEW',
+        ? (adaptive && !archive ? 'GARMIN CSV' : source) + '    /    ' + timeline.period
+        : source + '   /   YEAR IN REVIEW',
       540,
       282,
       584,
@@ -1003,7 +1004,7 @@ function createFilm({ c, Path2D, faces, d, history, locations, compact = false, 
     lift(t, 1.2, () => badge(540, 1483, 908, 124, mix, dark, coral, -0.025), 42);
   }
   function final(t) {
-    label('GARMIN    /    THROUGH ' + d.through.toUpperCase(), 540, 281, 787, 33, mint);
+    label(source + '    /    THROUGH ' + d.through.toUpperCase(), 540, 281, 787, 33, mint);
     lift(t, -0.25, () => type(d.year + ' IN', 540, 450, 847, 179, milk, 900, -0.025), 55);
     lift(t, -0.1, () => type('MOTION', 540, 652, 872, 164, lime, 900, -0.024), 47);
     stadium(540, 990, 94, 305, -0.082, 7, 15, [mint, lime], 8, 0.3 + t * 0.42);
@@ -1244,7 +1245,7 @@ function createFilm({ c, Path2D, faces, d, history, locations, compact = false, 
     frames,
     timeline,
     period: timeline?.period || period || d.year,
-    art: { shoe, star, spark, curve, type, stadium, dumbbell },
+    art: { shoe, star, spark, curve, type, stadium, dumbbell, icon },
   };
 }
 module.exports = { createFilm };

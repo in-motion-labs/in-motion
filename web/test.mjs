@@ -381,32 +381,79 @@ test('long stories keep all sports, stable posters and matching audio sections',
   }
 });
 
-test('search metadata exposes only the public pages and keeps forks independent', async () => {
+test('portable builds link both local studios and the separate Travel site', async () => {
+  const { siteFiles } = await import('./discovery.mjs');
+  const pages = await siteFiles();
+  const travel = 'https://travel.year-in-motion.workers.dev/';
+  const landing = pages.get('index.html');
+  assert.deepEqual(
+    [...landing.matchAll(/data-recap="([^"]+)" href="([^"]+)"/g)].map((m) => m.slice(1)),
+    [['garmin', './garmin.html'], ['strava', './strava.html'], ['travel', travel]],
+  );
+  assert.doesNotMatch(landing, /type="file"|app\.js|noindex/);
+  assert.match(landing, /data-garmin="\.\/garmin\.html"/);
+  for (const [file, source] of pages) {
+    assert.doesNotMatch(source.replaceAll(travel, ''), /rel="canonical"|workers\.dev/);
+    if (file.endsWith('.html')) {
+      assert.match(source, /<script src="\.\/theme.js"><\/script>[\s\S]*<\/head>/);
+      assert.match(source, /href="\.\/theme.css"/);
+    }
+  }
+  for (const name of ['garmin', 'strava']) {
+    const page = pages.get(name + '.html');
+    assert.ok(page.includes('href="' + travel + '" rel="noreferrer"'));
+    assert.match(page, /<details class="switcher">/);
+  }
+  const strava = pages.get('strava.html');
+  assert.match(strava, /data-source="strava"/);
+  assert.match(strava, /id="reviewList"/);
+  assert.match(strava, /href="\.\/strava-assistant.html"/);
+  assert.match(strava, /https:\/\/www.strava.com\/athlete\/download_my_account/);
+  assert.doesNotMatch(strava, /shareDialog|id="share"|data-export-guide/);
+  assert.match(pages.get('strava-assistant.html'), /href="\.\/strava.html\?via=assistant"/);
+  assert.doesNotMatch(pages.get('garmin.html'), /source:|reviewList|strava-worker/);
+  assert.match(pages.get('garmin.html'), /href="\.\/garmin-csv-export.html"/);
+  assert.match(pages.get('garmin.html'), /href="\.\/assistant.html"/);
+  assert.match(pages.get('llms.txt'), /\(\.\/garmin.html\)/);
+  assert.match(pages.get('strava-guide.txt'), /\(\.\/strava.html\)/);
+});
+
+test('search metadata uses the configured host and keeps Strava beta out of the sitemap', async () => {
   const { siteFiles } = await import('./discovery.mjs');
   const origin = 'https://example.org';
-  const generic = await siteFiles();
-  assert.equal(generic.size, 2);
-  assert.match(generic.get('index.html'), /href="\.\/garmin-csv-export.html"/);
-  for (const html of generic.values()) assert.doesNotMatch(html, /rel="canonical"|workers\.dev/);
   for (const site of ['https://user@example.org', 'http://example.org', origin + '/foo', origin + '?x=1'])
     await assert.rejects(siteFiles(site));
   const site = await siteFiles(origin);
+  assert.match(site.get('strava.html'), /name="robots" content="noindex"/);
+  const guide = site.get('strava-assistant.html');
+  assert.match(guide, /name="robots" content="noindex"/);
+  assert.match(guide, /href="\.\/strava\?via=assistant"/);
+  assert.match(guide, /href="\.\/strava-guide.txt"/);
+  assert.doesNotMatch(guide, /garmin|llms\.txt/i);
+  assert.match(site.get('strava-guide.txt'), /activities\.csv/);
+  assert.match(site.get('assistant.html'), /Follow the public guide at https:\/\/example.org\/assistant/);
+  assert.match(site.get('assistant.html'), /href="\.\/garmin\?via=assistant"/);
+  assert.match(site.get('garmin-csv-export.html'), /href="\.\/assistant"/);
+  assert.doesNotMatch(site.get('assistant.html'), /app\.js|type="file"|workers\.dev/);
   assert.deepEqual(
     [...site.get('sitemap.xml').matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => m[1]),
-    [origin + '/', origin + '/garmin-csv-export'],
+    [origin + '/', origin + '/garmin', origin + '/garmin-csv-export', origin + '/assistant'],
   );
   assert.ok(site.get('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
   for (const [name, path] of [
     ['index.html', '/'],
+    ['garmin.html', '/garmin'],
     ['garmin-csv-export.html', '/garmin-csv-export'],
+    ['assistant.html', '/assistant'],
   ]) {
     const html = site.get(name);
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
     assert.equal(data.url, origin + path);
-    assert.equal(data.image, origin + '/in-motion.jpg');
+    assert.equal(data.image, origin + (path === '/' ? '/recaps.jpg' : '/in-motion.jpg'));
     assert.ok(html.includes('rel="canonical" href="' + data.url + '"'));
+    assert.ok(html.includes('rel="describedby" type="text/plain" href="./llms.txt"'));
+    assert.ok(site.get('llms.txt').includes('](' + data.url + ')'));
     assert.ok(html.includes('property="og:image" content="' + data.image + '"'));
     assert.equal((html.match(/<h1>/g) || []).length, 1);
   }
-  assert.doesNotMatch(site.get('garmin-csv-export.html'), /<script[^>]*src=/);
 });

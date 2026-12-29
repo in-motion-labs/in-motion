@@ -1,0 +1,144 @@
+<!-- Source-specific sections of the shared studio. discovery.mjs assembles the two static pages. -->
+<template id="meta">
+  <title>Free Year in Review from a Strava Export | In Motion</title>
+  <meta name="description"
+    content="Turn activities.csv from your Strava export into a free vertical video and story cards. Choose your workouts and sports. Your CSV stays on your device." />
+  <link rel="stylesheet" href="./strava.css" />
+</template>
+
+<template id="pitch">
+  <div class="sourceHeading">
+    <span class="sourceMark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.3"/><circle cx="18.5" cy="6.5" r="2.3"/><path d="M8 17.5h8a2.75 2.75 0 0 0 0-5.5H8a2.75 2.75 0 0 1 0-5.5h8"/></svg>
+      Strava
+    </span>
+    <h1>Your year<br /><em>in motion.</em></h1>
+  </div>
+  <p class="intro">Turn your Strava export into a free video recap. Pick your sports and save individual story cards.</p>
+  <div id="drop">
+    <input id="file" hidden type="file" accept=".csv,text/csv" />
+    <button class="primary" id="choose" disabled>
+      <svg><use href="#upload" /></svg>Choose activities.csv
+    </button>
+    <span>or drop the CSV from your Strava archive here</span>
+  </div>
+  <nav class="startLinks" aria-label="Recap help">
+    <button class="guide" id="getExport" data-dialog="exportDialog">
+      How to get your Strava CSV <svg><use href="#arrow" /></svg>
+    </button>
+    <a class="plain assistantLink" href="./strava-assistant.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12v3a4 4 0 0 1-4 4H9l-6 3V8a4 4 0 0 1 4-4h4M7 10h3m-3 4h9" />
+        <path d="m18 1 1.3 3.7L23 6l-3.7 1.3L18 11l-1.3-3.7L13 6l3.7-1.3Z" />
+      </svg>
+      Use with an assistant
+    </a>
+  </nav>
+  <p id="fileStatus" role="status" hidden>Reading activities on this device…</p>
+</template>
+
+<template id="review">
+  <section id="review" hidden aria-labelledby="reviewTitle">
+    <div class="reviewIntro">
+      <button id="clearReview" class="plain back">← &nbsp; Choose another CSV</button>
+      <h2 id="reviewTitle" tabindex="-1">Check your<br /><em>activities.</em></h2>
+      <p id="rangeSummary"></p>
+      <label class="reviewField">Activity time zone<select id="zone"></select></label>
+      <p class="hint">We convert UTC times to this zone before counting days. Check dates if you travelled.</p>
+      <label class="reviewField" id="distanceField" hidden>
+        <span id="distanceLabel">Distance without units</span>
+        <select id="archiveUnit">
+          <option value="">Choose a unit</option>
+          <option value="km">Kilometres</option>
+          <option value="mi">Miles</option>
+          <option value="m">Metres</option>
+          <option value="yd">Yards</option>
+        </select>
+      </label>
+      <label class="reviewField" id="swimDistanceField" hidden>
+        Swim distance without units
+        <select id="swimUnit">
+          <option value="">Choose a unit</option>
+          <option value="m">Metres</option>
+          <option value="yd">Yards</option>
+          <option value="km">Kilometres</option>
+          <option value="mi">Miles</option>
+        </select>
+      </label>
+      <p id="reviewNotes" class="hint"></p>
+      <details>
+        <summary>How we count workouts</summary>
+        <p>Sports are ranked by sessions, with time breaking ties. Two workouts on one date count as one active day. Streaks count consecutive days.</p>
+        <p>We use moving time for distance activities when available and elapsed time for timed sessions. Recorded metres take priority over rounded distances. Cards use metric units.</p>
+      </details>
+    </div>
+    <div class="reviewPanel">
+      <h3>Include in your recap</h3>
+      <p class="privacyWarning"><svg aria-hidden="true"><use href="#lock" /></svg>
+        <span><strong>Private workouts can be in this file.</strong> We can’t tell who can see them on Strava. Uncheck any you want to leave out of both the video and gallery.</span>
+      </p>
+      <div class="reviewFilters">
+        <label class="reviewField">Sport<select id="reviewSport"></select></label>
+        <label class="reviewField">Date<input type="date" id="reviewDate" /></label>
+      </div>
+      <div class="reviewTools">
+        <button class="plain" id="toggleMatches"></button>
+        <button class="plain" id="clearFilters" hidden>Clear filters</button>
+      </div>
+      <div id="reviewList" role="group" aria-label="Workouts to include"></div>
+      <div id="reviewPages">
+        <button id="previousPage" class="plain">← Previous</button>
+        <span id="pageCount"></span>
+        <button id="nextPage" class="plain">Next →</button>
+      </div>
+      <div class="reviewBottom">
+        <div id="selectedTotal" role="status"></div>
+        <button class="primary" id="createRecap">Create recap <svg aria-hidden="true"><use href="#arrow" /></svg></button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="unit">
+  <input type="hidden" id="unit" value="km" />
+  <button id="reviewAgain" class="secondary">Review workouts</button>
+</template>
+<template id="share"></template>
+<template id="links"></template>
+<template id="project"><a href="https://github.com/in-motion-labs/in-motion#strava" target="_blank" rel="noopener noreferrer">Source on GitHub</a></template>
+<template id="manual"><button class="plain" data-dialog="exportDialog">Strava CSV guide</button></template>
+<template id="help">
+  <dialog class="instructions" id="helpDialog" aria-labelledby="howTitle">
+    <h2 id="howTitle">How it works</h2>
+    <ol>
+      <li><b>Choose your CSV</b>Extract your Strava archive and select the English activities.csv file. You can try the sample while you wait for the email.</li>
+      <li><b>Check the workouts</b>Set your time zone and leave out private sessions. Then choose a year. Use <strong>Video activities</strong> to pick the sports that count toward your video.</li>
+      <li><b>Save your story</b>Create a vertical MP4 or open <strong>Story gallery</strong> to save cards. All included sports stay in the gallery even when you leave them out of the video.</li>
+    </ol>
+    <button class="secondary" id="showExport" data-dialog="exportDialog">How to get your Strava CSV <svg><use href="#arrow" /></svg></button>
+  </dialog>
+  <dialog class="instructions" id="exportDialog" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">Get your Strava CSV</h2>
+    <p class="exportIssue">If your email link shows <strong>InvalidAccessKeyId</strong>, Strava’s download link failed. <a href="https://support.strava.com/en-us/articles/15402179-how-do-i-contact-strava-support" target="_blank" rel="noopener noreferrer">Contact Strava Support</a> for a new link. You can still try the sample or use an earlier archive.</p>
+    <ol>
+      <li><b>Open the export page</b>Use the button below to sign in on Strava’s website.
+        <span class="phoneExport"> If the app opens, paste this address into a new browser tab.<span class="garminAddress">https://www.strava.com/athlete/download_my_account</span></span>
+      </li>
+      <li><b>Choose Request download</b>Strava will email you a link. This may take a few hours. If you land in Settings, go to <strong>My Account → Download your account → Get Started</strong>.</li>
+      <li><b>Extract the ZIP</b>Download it from your email. On iPhone, tap the ZIP in Files. On Android, use Extract in your file manager. On a computer, unzip it in Finder or File Explorer.</li>
+      <li><b>Choose activities.csv</b>Return here and select the English CSV inside the extracted folder. Leave the rest of the archive on your device. Limit of 12 MB and 50,000 workouts.</li>
+    </ol>
+    <a class="primary" id="stravaAccount" href="https://www.strava.com/athlete/download_my_account" target="_blank" rel="noopener noreferrer">Open Strava export page <svg><use href="#arrow" /></svg></a>
+    <button class="secondary" id="copyReturn">Copy this recap page’s address</button>
+    <p id="returnAddress" role="status" hidden></p>
+    <a class="officialGuide" href="https://support.strava.com/en-us/articles/15401919-how-do-i-export-my-strava-data" target="_blank" rel="noopener noreferrer">Strava’s export instructions</a>
+  </dialog>
+</template>
+<template id="privacy">
+  <p>Choose only your own activities.csv. We read it locally for this session. We ignore titles, descriptions, routes and private notes. Start over to clear the file and selections.</p>
+</template>
+<template id="disclosure">
+  <p>Check for private activities before saving. Dates and workout patterns may appear in downloads. You can send files through your device’s share menu. We do not host links to these recaps.</p>
+  <p>In Motion is independent of Strava. Graphics by In Motion. Type set in
+</template>
+<template id="geo"></template>

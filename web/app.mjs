@@ -1,3 +1,4 @@
+import { initDialogs } from './dialogs.mjs';
 import { count, initMetrics } from './metrics.mjs';
 import {
   readCSV,
@@ -25,46 +26,26 @@ function notice(text) {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => ($('notice').hidden = true), 7400);
 }
-for (const dialog of document.querySelectorAll('dialog')) {
-  const close = document.createElement('button');
-  close.className = 'close';
-  close.setAttribute('aria-label', 'Close');
-  close.innerHTML = '<svg><use href="#close"/></svg>';
-  close.onclick = () => dialog.close();
-  dialog.append(close);
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) {
-      const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-        dialog.close();
-    }
+initDialogs();
+const switcher = document.querySelector('.switcher');
+if (switcher) {
+  const outside = (e) => {
+    if (!switcher.contains(e.target)) switcher.open = false;
+  };
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('focusin', outside);
+  switcher.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !switcher.open) return;
+    switcher.open = false;
+    switcher.querySelector('summary').focus();
   });
 }
-for (const button of document.querySelectorAll('[data-dialog]'))
-  button.onclick = () => $(button.dataset.dialog).showModal();
-click('showExport', () => {
-  $('helpDialog').close();
-  $('exportDialog').showModal();
-});
-const copyStatus = $('garminCopyStatus');
-const copyHint = copyStatus.textContent;
-click('copyGarmin', async () => {
-  const address = $('garminActivities').href;
-  try {
-    await navigator.clipboard.writeText(address);
-    $('manualAddress').hidden = true;
-    copyStatus.textContent = 'Copied! Paste into the address bar of a new browser tab.';
-  } catch {
-    copyStatus.textContent = 'Press and hold to copy the address below. Paste it into a new tab’s address bar.';
-    $('manualAddress').textContent = address;
-    $('manualAddress').hidden = false;
-  }
-});
-$('exportDialog').addEventListener('close', () => {
-  copyStatus.textContent = copyHint;
-  $('manualAddress').hidden = true;
-});
-const rowsDemo = sample(),
+click('showExport', () => $('helpDialog').close());
+// The entry is set by the build, never a URL parameter or a filename.
+const archive = document.body.dataset.source === 'strava'
+  ? (await import('./strava.mjs')).createImport({ notice, confirm: openStudio, reset: resetStudio })
+  : null;
+const rowsDemo = archive ? archive.sampleRows(sample()) : sample(),
   music = __SOUNDTRACK__ ? new PreviewMusic() : null;
 if (!__SOUNDTRACK__) {
   $('music').checked = false;
@@ -172,7 +153,7 @@ $('music').onchange = () => {
   }
 };
 function resetCities() {
-  $('find').hidden = !recap.outdoor;
+  $('find').hidden = !!archive || !recap.outdoor;
   $('find').disabled = false;
   $('places').replaceChildren();
 }
@@ -237,6 +218,11 @@ function activityStat(d) {
   ];
 }
 function present(next, autoplay = false, base = next) {
+  // Both the filtered video and the original gallery use the same source label.
+  if (archive) {
+    next.archive = true;
+    base.archive = true;
+  }
   const nextStory = film($('screen'), next);
   version++;
   pause();
@@ -269,7 +255,7 @@ function present(next, autoplay = false, base = next) {
           (recap.history || d.profile?.years || d.count !== 1 ? ' activities' : ' activity'),
     story.length + 's video',
     '9:16',
-    duplicates ? duplicates + ' duplicates skipped' : '',
+    duplicates ? duplicates + (duplicates === 1 ? ' duplicate skipped' : ' duplicates skipped') : '',
   ]
     .filter(Boolean)
     .join('  ·  ');
@@ -327,7 +313,14 @@ function updatePeriod(changed = false) {
 
   date.min = year + '-01-01';
   date.max = year + '-12-31';
-  if (changed) date.value = defaultEnd(rows, year);
+  if (changed) {
+    date.value = defaultEnd(rows, year);
+    // A chosen zone can be a day ahead of the device that opened the file.
+    if (archive) {
+      const latest = rows.findLast((r) => r.day.startsWith(year + '-'));
+      if (latest && latest.day > date.value) date.value = latest.day;
+    }
+  }
   try {
     const next = summarize(rows, date.value, span, $('unit').value, swimSettings());
     $('notice').hidden = true;
@@ -340,6 +333,7 @@ function updatePeriod(changed = false) {
     } else present(next);
     resetCities();
   } catch (e) {
+    if (!recap) throw e;
     notice(e.message);
     date.value = recap.through;
     $('year').value = recap.d.year;
@@ -350,29 +344,36 @@ $('year').onchange = () => updatePeriod(true);
 $('period').onchange = () => updatePeriod();
 $('unit').onchange = () => updatePeriod();
 $('cutoff').onchange = () => updatePeriod();
+function openStudio(data) {
+  shared = isDemo = false;
+  rows = data.rows;
+  duplicates = data.duplicates;
+  options = periods(rows);
+  const years = options.filter((x) => x.span === 1).map((x) => x.year);
+  $('year').replaceChildren(...years.map((y) => new Option(String(y), y)));
+  $('year').value = years.includes(2026) ? 2026 : years[0];
+  $('unit').value = 'km';
+  for (const id of Object.values(swimFields)) $(id).value = 'auto';
+  $('custom').open = false;
+  updatePeriod(true);
+  window.scrollTo(0, 0);
+}
 async function openFile(f) {
-  if (!f) return;
+  if (!f || $('choose').disabled || $('home').hidden) return;
   $('notice').hidden = true;
+  $('choose').disabled = $('demo').disabled = true;
   try {
+    if (archive) {
+      await archive.load(f);
+      count('import');
+      return;
+    }
     if (!/\.csv$/i.test(f.name) || f.size > 12 * 1024 * 1024)
       throw Error('Choose a Garmin Activities CSV under 12 MB.');
-    $('choose').disabled = true;
     const data = readCSV(await f.text());
     await ready;
-    isDemo = false;
-    shared = false;
-    rows = data.rows;
-    duplicates = data.duplicates;
-    options = periods(rows);
-    const years = options.filter((x) => x.span === 1).map((x) => x.year);
-    $('year').replaceChildren(...years.map((y) => new Option(String(y), y)));
-    $('year').value = years.includes(2026) ? 2026 : years[0];
-    $('unit').value = 'km';
-    for (const id of Object.values(swimFields)) $(id).value = 'auto';
-    $('custom').open = false;
-    updatePeriod(true);
-    if (recap) count('import');
-    window.scrollTo(0, 0);
+    openStudio(data);
+    count('import');
     if (rows.length === 20)
       notice(
         'Only 20 activities loaded. Scroll to the end of All Activities before exporting for a longer story.',
@@ -381,12 +382,12 @@ async function openFile(f) {
     count('import_error');
     notice(e.message);
   } finally {
-    $('choose').disabled = false;
+    $('choose').disabled = $('demo').disabled = false;
     $('file').value = '';
   }
 }
 click('drop', (e) => {
-  if (e.target !== $('file')) $('file').click();
+  if (!$('choose').disabled && e.target !== $('file')) $('file').click();
 });
 $('file').onchange = (e) => openFile(e.target.files[0]);
 for (const name of ['dragover', 'drop', 'dragleave'])
@@ -403,7 +404,9 @@ click('demo', async () => {
   present(summarize(rows, '2026-12-31', 1, 'km'), true);
   window.scrollTo(0, 0);
 });
-click('back', () => {
+click('back', () => resetStudio());
+function resetStudio(keepReview = false) {
+  if (!keepReview) archive?.clear();
   // Clear the previous recap locally. Returning to the picker should work
   // even if the connection drops after the page and fonts have loaded.
   version++;
@@ -430,21 +433,24 @@ click('back', () => {
     'headline',
     'poolInfo',
     'openInfo',
-    'sharing',
     'time',
     'status',
     'notice',
   ])
     $(id).replaceChildren();
   currentLink = null;
-  $('url').value = $('cutoff').value = '';
+  if (!archive) {
+    $('sharing').replaceChildren();
+    $('url').value = '';
+  }
+  $('cutoff').value = '';
   $('cutoff').removeAttribute('min');
   $('cutoff').removeAttribute('max');
   $('save').removeAttribute('download');
   window.history.replaceState(null, '', location.pathname);
   window.scrollTo(0, 0);
-  $('choose').focus({ preventScroll: true });
-});
+  if (!keepReview) $('choose').focus({ preventScroll: true });
+}
 let directory;
 click('find', async () => {
   const v = version;
@@ -528,95 +534,97 @@ function showLink() {
 function linkBusy(busy) {
   for (const id of ['shorten', 'copy', 'send']) $(id).disabled = busy;
 }
-$('shareDialog').addEventListener('close', () => {
-  pendingLink?.abort();
-  pendingLink = null;
-  linkBusy(false);
-});
-click('shorten', async () => {
-  const link = currentLink;
-  if (link.short) {
-    link.useShort = !link.useShort;
-    showLink();
-    return;
-  }
-  const job = new AbortController();
-  pendingLink = job;
-  const timer = setTimeout(() => job.abort(), 15000);
-  linkBusy(true);
-  $('shorten').textContent = 'Creating…';
-  $('linkInfo').textContent = 'Encrypting and saving the summary…';
-  $('linkError').hidden = true;
-  try {
-    const short = await shorten(link.full, job.signal);
-    if (job.signal.aborted || pendingLink !== job) return;
-    count('short_create');
-    link.short = short;
-    link.useShort = true;
-    showLink();
-  } catch (error) {
-    if (pendingLink !== job) return;
-    showLink();
-    $('linkError').textContent =
-      error.message === 'limited'
-        ? 'Please wait a minute before trying again. You can copy the full link now.'
-        : 'Couldn’t create a short link. Try again or copy the full link.';
-    $('linkError').hidden = false;
-  } finally {
-    clearTimeout(timer);
-    if (pendingLink === job) {
-      pendingLink = null;
-      linkBusy(false);
+if (!archive) {
+  $('shareDialog').addEventListener('close', () => {
+    pendingLink?.abort();
+    pendingLink = null;
+    linkBusy(false);
+  });
+  click('shorten', async () => {
+    const link = currentLink;
+    if (link.short) {
+      link.useShort = !link.useShort;
+      showLink();
+      return;
     }
-  }
-});
-click('share', async () => {
-  pause();
-  const v = version;
-  try {
-    const full = await encode(pack(recap, $('music').checked));
-    if (v !== version) return;
-    if (currentLink?.full !== full || currentLink.short?.expires <= Date.now())
-      currentLink = { full, useShort: false };
-    const placeCount = recap.locations?.places.length ?? 0;
-    $('sharing').textContent =
-      'Includes totals, monthly activity and summaries for ' +
-      recap.d.sports.length +
-      (recap.d.sports.length === 1 ? ' sport' : ' sports') +
-      (recap.history
-        ? ', first workout date and progress comparisons'
-        : recap.d.profile
-          ? ', weekly totals, highlights and streaks' +
-            (recap.d.profile.years ? ', with yearly comparisons' : '')
-          : ', longest run and streak details when present') +
-      (placeCount
-        ? ', plus ' + placeCount + (placeCount === 1 ? ' selected place' : ' selected places')
-        : '') +
-      '. Your CSV and daily log stay here.';
-    $('send').hidden = !navigator.share;
-    showLink();
-    $('shareDialog').showModal();
-    count('share_open');
-  } catch {
-    if (v === version) notice('Could not create this link. Try a smaller date range or save the video.');
-  }
-});
-click('copy', async () => {
-  try {
-    await navigator.clipboard.writeText($('url').value);
-    count('copy');
-    $('copy').textContent = 'Copied!';
-  } catch {
-    $('url').select();
-    $('copy').textContent = 'Select & copy';
-  }
-});
-click('send', () =>
-  navigator
-    .share({ title: 'My year in motion', url: $('url').value })
-    .then(() => count('send_link'))
-    .catch(() => {}),
-);
+    const job = new AbortController();
+    pendingLink = job;
+    const timer = setTimeout(() => job.abort(), 15000);
+    linkBusy(true);
+    $('shorten').textContent = 'Creating…';
+    $('linkInfo').textContent = 'Encrypting and saving the summary…';
+    $('linkError').hidden = true;
+    try {
+      const short = await shorten(link.full, job.signal);
+      if (job.signal.aborted || pendingLink !== job) return;
+      count('short_create');
+      link.short = short;
+      link.useShort = true;
+      showLink();
+    } catch (error) {
+      if (pendingLink !== job) return;
+      showLink();
+      $('linkError').textContent =
+        error.message === 'limited'
+          ? 'Please wait a minute before trying again. You can copy the full link now.'
+          : 'Couldn’t create a short link. Try again or copy the full link.';
+      $('linkError').hidden = false;
+    } finally {
+      clearTimeout(timer);
+      if (pendingLink === job) {
+        pendingLink = null;
+        linkBusy(false);
+      }
+    }
+  });
+  click('share', async () => {
+    pause();
+    const v = version;
+    try {
+      const full = await encode(pack(recap, $('music').checked));
+      if (v !== version) return;
+      if (currentLink?.full !== full || currentLink.short?.expires <= Date.now())
+        currentLink = { full, useShort: false };
+      const placeCount = recap.locations?.places.length ?? 0;
+      $('sharing').textContent =
+        'Includes totals, monthly activity and summaries for ' +
+        recap.d.sports.length +
+        (recap.d.sports.length === 1 ? ' sport' : ' sports') +
+        (recap.history
+          ? ', first workout date and progress comparisons'
+          : recap.d.profile
+            ? ', weekly totals, highlights and streaks' +
+              (recap.d.profile.years ? ', with yearly comparisons' : '')
+            : ', longest run and streak details when present') +
+        (placeCount
+          ? ', plus ' + placeCount + (placeCount === 1 ? ' selected place' : ' selected places')
+          : '') +
+        '. Your CSV and daily log stay here.';
+      $('send').hidden = !navigator.share;
+      showLink();
+      $('shareDialog').showModal();
+      count('share_open');
+    } catch {
+      if (v === version) notice('Could not create this link. Try a smaller date range or save the video.');
+    }
+  });
+  click('copy', async () => {
+    try {
+      await navigator.clipboard.writeText($('url').value);
+      count('copy');
+      $('copy').textContent = 'Copied!';
+    } catch {
+      $('url').select();
+      $('copy').textContent = 'Select & copy';
+    }
+  });
+  click('send', () =>
+    navigator
+      .share({ title: 'My year in motion', url: $('url').value })
+      .then(() => count('send_link'))
+      .catch(() => {}),
+  );
+}
 click('native', () =>
   navigator
     .share({ files: [file], title: 'My year in motion' })
@@ -682,7 +690,7 @@ click('download', async () => {
       notice(
         e.message?.startsWith('MP4')
           ? e.message
-          : 'Video export failed. Try Chrome or Safari, or save a PNG or share a link.',
+          : 'Video export failed. Try Chrome or Safari, or save a PNG from Story gallery.',
       );
     }
   } finally {
@@ -702,7 +710,7 @@ async function init() {
     notice('The story artwork failed to load. Refresh to retry.');
     return;
   }
-  if (location.hash) {
+  if (!archive && location.hash) {
     const isShort = location.hash.startsWith('#s.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
@@ -747,5 +755,5 @@ async function init() {
   $('choose').disabled = false;
   $('demo').disabled = false;
 }
-window.addEventListener('hashchange', () => location.reload());
+if (!archive) window.addEventListener('hashchange', () => location.reload());
 init();

@@ -1,9 +1,13 @@
 {
   "name": "in-motion",
   "version": "1.0.0",
-  "description": "Local Garmin CSV recap and story renderer",
+  "description": "In Motion home and local Garmin and Strava CSV recap studios",
   "scripts": {
-    "test": "node --test test.mjs",
+    "test": "node --test test.mjs strava-data-test.mjs",
+    "strava": "node strava-browser-test.mjs",
+    "assistants": "node assistant-test.mjs && node assistant-test.mjs --strava",
+    "home": "node home-test.mjs",
+    "theme": "node theme-test.mjs",
     "layout": "node layout-test.mjs",
     "activities": "node activities-test.mjs",
     "gallery": "node gallery-test.mjs",

@@ -1,8 +1,12 @@
 # Credits and licenses
 
-The MIT license in this repository covers the original application. The materials below retain their own licenses. The build writes notices to `dist/third-party.txt`, linked from **Privacy & credits**, and includes the typeface license separately.
+The MIT license in this repository covers the original application. The materials below retain their own licenses. The fitness build writes notices to `dist/third-party.txt`, linked from **Privacy & credits**, and includes the typeface license separately.
 
-## Geographic data
+## Travel maps and fonts
+
+See the [Travel credits](travel/README.md#credits) for the NASA Earth Observatory Blue Marble and Black Marble imagery, Natural Earth coastlines, the adaptation of the GeoNames city data and the local fonts. The Travel build writes notices to `dist/credits.txt`. The [Travel lockfile](travel/package-lock.json) records dependency versions.
+
+## Fitness geographic data
 
 [GeoNames](https://www.geonames.org/) provides geographic data under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The local index uses the cities1000 dataset distributed with [geonamescache 3.0.2](https://pypi.org/project/geonamescache/3.0.2/) by Ramiro Gómez. Its [software license](web/assets/geonamescache-license.txt) accompanies the index.
 

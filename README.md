@@ -1,17 +1,23 @@
 # In Motion
 
-Turn a Garmin Connect activities CSV into a vertical year-in-review video. Your browser reads the file, draws the animation and exports the MP4. No account or API key required.
+Turn a year of workouts or travel into a video and downloadable story cards. Pick a source on the [In Motion home page](https://my.year-in-motion.workers.dev/?via=github) or open a studio below. Each one has a **Play sample** button with fictional data.
 
-**[Make a free Garmin year in review](https://my.year-in-motion.workers.dev/?via=github)** · [Export your Garmin Connect CSV](https://my.year-in-motion.workers.dev/garmin-csv-export)
+| Studio | File to choose | Source | Assistant guide |
+| --- | --- | --- | --- |
+| [Garmin Connect](https://my.year-in-motion.workers.dev/garmin) | Activities CSV | [Studio](web/garmin.html) · [Importer](web/data.mjs) | [Garmin guide](https://my.year-in-motion.workers.dev/assistant) |
+| [Strava beta](https://my.year-in-motion.workers.dev/strava) | `activities.csv` from the extracted archive | [Studio](web/strava.html) · [Importer](web/strava-data.mjs) | [Strava guide](https://my.year-in-motion.workers.dev/strava-assistant) |
+| [Google Maps Timeline](https://travel.year-in-motion.workers.dev/) | Timeline JSON | [Studio](travel/) · [Importer](travel/src/data.mjs) | [Travel guide](https://travel.year-in-motion.workers.dev/assistant) |
 
-Choose **Play sample** to see a story made with fictional workouts. Pick the sports to include in your own video, then save individual cards for any activity in your file.
+Your browser reads the export, draws the animation and encodes the video on your device. You can use In Motion without an account or API key. The public builds produce silent videos. The hosted soundtracks are separate.
+
+## Garmin Connect
+
+[Open the Garmin studio](https://my.year-in-motion.workers.dev/garmin) · [CSV export instructions](https://my.year-in-motion.workers.dev/garmin-csv-export) · [Garmin importer](web/data.mjs)
 
 ![Four example frames showing running, swimming, yearly kilometres and an activity streak](docs/preview.png)
 
-## Make a recap
-
 1. On a computer, open [All Activities in Garmin Connect](https://connect.garmin.com/app/activities). Select **All** and scroll back to the earliest workout you want included. Then choose **Export CSV**.
-2. Open In Motion and select the CSV. Check the year, distance units and swim totals. A single year is the default, with 2026 selected when available.
+2. Open the Garmin studio and select the CSV. Check the year, distance units and swim totals. A single year is the default, with 2026 selected when available.
 3. Play the preview. Under **Story options**, you can change the cutoff date, compare two or three years, or review places suggested from outdoor run titles. You choose which places appear.
 4. Open **Story gallery** to pick cards. Tap a caption for a larger preview, then swipe or use the arrows. One card saves as a 1080 × 1920 PNG. Several save as a ZIP in story order. **Current frame** saves the exact paused moment.
 5. You can also create a 9:16 MP4 or open **Share link**. Choose **Create short link** for a 30-day URL, then copy or share it.
@@ -29,13 +35,34 @@ Your most frequent activity gets the opening scene. Training time breaks ties. R
 - Explicit swim units take priority. The app estimates missing units from the file setting, distance and duration. Review the totals and override pool and open-water units separately if needed.
 - Place suggestions use a local city index. A title can match the wrong city, particularly when several cities share a name.
 
+## Strava
+
+[Open the Strava beta](https://my.year-in-motion.workers.dev/strava) · [Studio template](web/strava.html) · [CSV reader](web/strava-data.mjs) · [Workout review](web/strava.mjs)
+
+1. [Request your archive from Strava](https://www.strava.com/athlete/download_my_account). Extract the ZIP and choose the English `activities.csv` file. If an emailed link fails, try an existing export or **Play sample** while you wait for a fresh link.
+2. Choose the time zone for your recap and check any distance units the file leaves out. The importer accepts up to 12 MiB and 50,000 records.
+3. Review workouts before creating the video. Private activities can be included in the archive. Uncheck any you want to exclude from the video, gallery and totals.
+4. Preview your recap and download an MP4, individual PNGs or a ZIP of cards. Strava and Travel share media files only. Hosted recap links are available for Garmin.
+
+The two fitness studios share [the player](web/app.mjs) and [scene renderer](scenes.cjs). The [build](web/discovery.mjs) combines the common page with source-specific sections for Strava.
+
+## Google Maps Timeline
+
+[Open the Travel studio](https://travel.year-in-motion.workers.dev/) · [Travel source and setup](travel/) · [Timeline reader](travel/src/read.mjs) · [Film renderer](travel/src/cinema.mjs)
+
+Export your Timeline on the phone that records it. Choose the saved JSON, pick a year and review the routes. Hide sensitive locations before saving a widescreen film, vertical reel or story cards. The [Travel README](travel/README.md) covers supported file formats, city matching, trails and rendering options.
+
 ## What leaves the device?
 
-In Motion reads your CSV in memory and renders on your device. Cloudflare serves the page and assets. No account is required. Opening **Share link** creates a full link locally.
+In Motion reads your CSV or JSON in memory. Cloudflare serves the hosted pages and assets. The optional assistant shortcuts use public instructions. Keep files, private links and locations out of chat. Review the video and cards before sharing them.
 
 The hosted site counts anonymous actions such as visits, successful imports, exports and shares. It sends fixed action names and repeat flags to the same Cloudflare Worker. Some visits and successful imports also count toward a preset link category such as the CSV guide or a shared recap. This category applies to the current page only. The counters receive no recap data, unique user IDs or links. The browser keeps the last counted UTC day for each action in local storage. Disable usage counts under **Privacy & credits**. The site also honors Global Privacy Control and Do Not Track. The Worker limits event requests by IP and stores only daily and lifetime aggregates. Counts are estimates and can be affected by blocked requests, local storage resets, multiple devices and automated requests.
 
-This public checkout leaves counting disabled by default. It never sends counters to the hosted site. The optional implementation is in [metrics.mjs](web/metrics.mjs) and [metrics-worker.mjs](web/metrics-worker.mjs).
+This public checkout leaves counting disabled by default. It never sends counters to the hosted site. The optional fitness implementation is in [metrics.mjs](web/metrics.mjs) and [metrics-worker.mjs](web/metrics-worker.mjs).
+
+### Garmin recap links
+
+Opening **Share link** in the Garmin studio creates a full link locally.
 
 | Option | What is shared | Lifetime |
 | --- | --- | --- |
@@ -52,7 +79,11 @@ The browser generates a fresh 128-bit AES-GCM key and 96-bit IV per short link. 
 
 ## Run locally
 
-Use Node.js 22.18 or newer and npm. From the repository root, run
+Use Node.js 22.18 or newer and npm. The two projects build independently. Each serves only its own `dist/` folder. Links between projects open the hosted studios.
+
+### Home, Garmin and Strava
+
+From the repository root, run
 
 ```sh
 cd web
@@ -61,15 +92,28 @@ npm test
 npm run dev
 ```
 
-Open the local URL printed by Wrangler. No Garmin credentials or Cloudflare deployment are needed. For a static build, run `npm run build` and serve only `web/dist/` over HTTPS or localhost. A static-only host supports full links. Use Wrangler to enable short links.
+Open the local URL printed by Wrangler. You can test the samples without credentials or a Cloudflare deployment. For a static build, run `npm run build` and serve only `web/dist/` over HTTPS or localhost. A static-only host supports full links. Use Wrangler to enable short links.
 
 For a production build on a host with extensionless HTML routes, set `MOTION_SITE_URL` to your own HTTPS origin when building. This adds canonical URLs, preview metadata, structured data, robots.txt and a sitemap for the homepage and CSV guide. The default build works on static hosts without directing search engines to another deployment.
 
-### How it works
+### Travel
+
+From the repository root in a second terminal, run
+
+```sh
+cd travel
+npm ci
+npm test
+npm run dev
+```
+
+Open [Travel on localhost](http://127.0.0.1:8790/). See [Travel tests](travel/README.md#check-the-build) for export and assistant checks.
+
+### How the fitness studios work
 
 | Step | Code |
 | --- | --- |
-| Parse, deduplicate and summarize CSV records | [data.mjs](web/data.mjs), [sports.mjs](web/sports.mjs) |
+| Parse, deduplicate and summarize CSV records | [data.mjs](web/data.mjs), [strava-data.mjs](web/strava-data.mjs), [sports.mjs](web/sports.mjs) |
 | Choose chapters and draw vector artwork | [scenes.cjs](scenes.cjs), [sport-art.cjs](sport-art.cjs), [progress.cjs](progress.cjs), [places.cjs](places.cjs) |
 | Run the preview, controls and sharing | [app.mjs](web/app.mjs), [visual.mjs](web/visual.mjs) |
 | Draw selected PNGs and package them locally as a ZIP | [gallery.mjs](web/gallery.mjs) |
@@ -88,6 +132,10 @@ This checkout produces silent videos. The optional soundtrack on the hosted site
 With Chrome installed and the local server running, open another terminal in `web/`.
 
 ```sh
+npm run home
+npm run theme
+npm run assistants
+npm run strava
 npm run layout
 npm run browser
 npm run playback
@@ -107,4 +155,4 @@ Bug reports are welcome. Include the browser, device, expected result and a few 
 
 The app code and original graphics are available under the [MIT License](LICENSE). See [third-party credits](THIRD_PARTY.md) for the city index, typeface and dependencies.
 
-In Motion is an independent project. It is unaffiliated with Garmin.
+In Motion is an independent project. It is unaffiliated with Garmin, Strava and Google.

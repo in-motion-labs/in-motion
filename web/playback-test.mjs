@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright-core';
 
-const home = process.env.SITE_URL || 'http://127.0.0.1:8787/';
+const home = new URL('/garmin', process.env.SITE_URL || 'http://127.0.0.1:8787/').href;
 const engine = process.env.ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
 try {

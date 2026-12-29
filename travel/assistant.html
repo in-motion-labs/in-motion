@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#050913" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Make a travel recap with an assistant | In Motion</title>
+    <meta
+      name="description"
+      content="Get help turning your Google Maps Timeline into a travel video and story cards. Try the sample with an assistant and keep your Timeline JSON on your device."
+    />
+    <link rel="canonical" href="https://travel.year-in-motion.workers.dev/assistant" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./assistant.css" />
+    <script type="module" src="./assistant.js"></script>
+  </head>
+  <body class="assistant">
+    <header class="wrap">
+      <a class="brand" href="https://my.year-in-motion.workers.dev/" aria-label="In Motion home" rel="noreferrer">
+        <svg viewBox="0 0 56 40" aria-hidden="true">
+          <path fill="currentColor" stroke="none" d="M0 35 14 5h10L10 35Zm15 0L29 5h10L25 35Zm15 0L44 5h10L40 35Z" />
+        </svg>In Motion
+      </a>
+      <a class="plain" href="./">Make a recap →</a>
+    </header>
+    <main class="wrap">
+      <div>
+        <h1>Make a travel recap <em>with an assistant.</em></h1>
+        <p id="agentHint" class="lead">
+          Copy the message, open your assistant and paste it into a new chat. Keep your Timeline JSON on your device.
+        </p>
+        <nav class="agentLinks" aria-label="Choose an assistant" aria-describedby="agentHint">
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-draft>ChatGPT</a>
+          <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" data-draft>Claude</a>
+          <a href="https://grok.com/" target="_blank" rel="noopener noreferrer" data-draft>Grok</a>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+          <a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">Perplexity</a>
+          <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot</a>
+        </nav>
+        <p id="agentStatus" role="status">You can also use any assistant that accepts pasted text.</p>
+      </div>
+      <aside aria-labelledby="promptTitle">
+        <h2 id="promptTitle">Your message</h2>
+        <p id="assistantPrompt">
+          Help me make a travel recap with In Motion. Ask which phone and year I’m using.
+          Guide me through exporting my Google Maps Timeline, reviewing routes and previewing the video.
+          Only use Play sample for a walkthrough. I’ll handle sign-in, file selection, downloads and sharing.
+          Keep my Timeline JSON, private places, private links and credentials out of chat.
+          <span>Follow the public guide at https://travel.year-in-motion.workers.dev/assistant</span>
+          <span>If it won’t open, use the steps at https://github.com/in-motion-labs/in-motion/tree/main/travel</span>
+        </p>
+        <section class="promptActions" aria-label="Use this message">
+          <button class="primary" id="copyPrompt" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2" />
+              <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2" />
+            </svg>
+            Copy message
+          </button>
+          <button class="secondary" id="sharePrompt" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+            </svg>
+            Share
+          </button>
+        </section>
+        <small id="promptStatus" role="status">Only this text is copied. Your Timeline JSON stays on your device.</small>
+        <noscript>Select the message and copy it into your assistant.</noscript>
+      </aside>
+      <article>
+        <h2>From Google Maps Timeline to video</h2>
+        <ol>
+          <li>
+            <h3>Export your Timeline</h3>
+            <p>
+              On Android, open your phone’s <strong>Settings → Location → Location services → Timeline</strong>.
+              On iPhone, open Google Maps and tap your profile picture, then <strong>Settings → Location &amp; Privacy</strong>.
+              Choose <strong>Export Timeline data</strong> and save the JSON file.
+            </p>
+          </li>
+          <li>
+            <h3>Open the file on your device</h3>
+            <p>
+              Open <a href="./">Travel in Motion</a> and select <strong>Choose Timeline JSON</strong>.
+              Your browser reads the file locally. To try it first without your data, choose <strong>Play sample</strong>.
+            </p>
+          </li>
+          <li>
+            <h3>Check what the map reveals</h3>
+            <p>
+              Choose your year, distance units and video format. Use <strong>Review cities</strong> to remove
+              sensitive routes, or turn off <strong>Show routes</strong> to hide them all. Check the preview for
+              places and routines you want to keep private. Choose <strong>Export MP4 (silent)</strong> or save individual
+              images from <strong>Story cards</strong>.
+            </p>
+          </li>
+        </ol>
+        <section>
+          <h2>What can an assistant do?</h2>
+          <p>
+            An assistant can explain the steps or try the sample if it has browser access.
+            Pause screen sharing before signing in, choosing your file or viewing your personal recap.
+          </p>
+          <h3>For assistants guiding a recap</h3>
+          <p>
+            Ask which phone and year the person uses. Demonstrate with <strong>Play sample</strong> only.
+            Leave sign-in, file selection, privacy review, downloads and sharing to the person.
+            Never request files, screenshots, location details, private links or credentials.
+          </p>
+          <a href="https://github.com/in-motion-labs/in-motion/tree/main/travel" rel="noreferrer">Read the public Travel guide on GitHub</a>
+        </section>
+      </article>
+    </main>
+    <footer class="wrap">
+      <span>In Motion is independent of Google.</span>
+      <a href="./">Make a travel recap →</a>
+    </footer>
+  </body>
+</html>

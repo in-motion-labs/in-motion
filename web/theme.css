@@ -1,0 +1,277 @@
+/* The picker lives outside the studio. None of these styles filters or changes
+   the contents of a canvas, exported frame or video. */
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --secondary-text: #555362;
+}
+
+header:has(> .themePicker) > :nth-child(2) {
+  margin-left: auto;
+}
+.themePicker {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  margin-left: 10px;
+  color: var(--ink, #171624);
+}
+#themeToggle,
+#themeOptions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: inherit;
+  font:
+    700 14px/1.2 DM,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+#themeToggle {
+  height: 40px;
+  min-width: 120px;
+  padding: 0 13px;
+  background: var(--surface);
+  border: 1px solid var(--line, #dfdde4);
+  border-radius: 50px;
+}
+#themeToggle:hover,
+#themeToggle[aria-expanded='true'] {
+  border-color: var(--purple, #5a36eb);
+}
+.themePicker svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#themeToggle svg:last-child {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+#themeOptions {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 171px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line, #dfdde4);
+  border-radius: 17px;
+  box-shadow: 0 10px 32px #11102429;
+}
+#themeOptions label {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+}
+#themeOptions label:hover,
+#themeOptions label:has(:checked) {
+  background: var(--pale, #f1edff);
+  color: var(--purple, #5a36eb);
+}
+#themeOptions input {
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 auto;
+  accent-color: var(--purple, #5a36eb);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .themePicker {
+    margin-left: 3px;
+  }
+  #themeToggle {
+    min-width: 40px;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  #themeToggle b,
+  #themeToggle svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  body > header {
+    gap: 6px;
+  }
+  body > header .logo {
+    font-size: 20px;
+  }
+  body > header .logo svg {
+    width: 30px;
+  }
+  body > header .plain {
+    font-size: 12px;
+  }
+}
+
+/* Use a lighter violet for interactive text and a deeper fill for buttons. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #161521;
+  --ink: #f9f8ff;
+  --muted: #b8b6c9;
+  --line: #3f3d50;
+  --purple: #b8a6ff;
+  --pale: #322a54;
+  --surface: #222130;
+  --secondary-text: #d0cfe0;
+  --field: #2c2b3e;
+  --stroke: #646077;
+  --accent-fill: #6742df;
+  --highlight: #42366c;
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme='dark'] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme='dark']
+  :is(.intro, dialog p, li, .manual article p, .manual .lead, .agentLinks small, #agentStatus) {
+  color: var(--secondary-text);
+}
+[data-theme='dark'] footer,
+[data-theme='dark'] footer span svg {
+  color: var(--muted);
+}
+[data-theme='dark'] :is(#drop, #openGallery, #swims) {
+  background-color: var(--pale);
+  border-color: #7664ba;
+}
+[data-theme='dark'] :is(#drop:hover, #drop.over, #openGallery:hover, #shorten:hover) {
+  background-color: var(--highlight);
+  border-color: var(--purple);
+}
+[data-theme='dark'] :is(#drop span, #openGallery small) {
+  color: #d7cfff;
+}
+[data-theme='dark'] :is(.primary, [aria-pressed='true'] .tick) {
+  color: white;
+  background-color: var(--accent-fill);
+}
+[data-theme='dark'] .primary:hover {
+  background-color: #7551e2;
+}
+[data-theme='dark'] :is(.secondary, .watch) {
+  border-color: var(--stroke);
+}
+[data-theme='dark'] :is(.secondary, .watch):hover {
+  background: var(--field);
+  border-color: var(--ink);
+}
+[data-theme='dark'] :is(select, input[type='date'], textarea, #url) {
+  background-color: var(--field);
+  border-color: var(--stroke);
+}
+@media (forced-colors: none) {
+  [data-theme='dark'] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23e7e2ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+[data-theme='dark'] :is(#notice, .controls button) {
+  color: var(--paper);
+}
+[data-theme='dark'] :is(dialog, .galleryBar, .reviewPanel) {
+  background: var(--surface);
+}
+[data-theme='dark'] dialog::backdrop {
+  background: #060617ac;
+}
+[data-theme='dark'] .close,
+[data-theme='dark'] .galleryModes {
+  background: #37364a;
+}
+[data-theme='dark'] .galleryModes button {
+  color: var(--secondary-text);
+}
+[data-theme='dark'] .galleryModes [aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--purple);
+}
+[data-theme='dark'] #saveCards:disabled {
+  background: var(--line);
+  color: var(--muted);
+}
+[data-theme='dark'] #linkError {
+  color: #ffac9f;
+}
+[data-theme='dark'] #leaders li:nth-child(3)::before {
+  background: #50d6ae;
+}
+
+/* Archive review and assistant pages. Keep their artwork and green prompt
+   panels in the original palette in both modes. */
+[data-theme='dark'] :is(#review .hint, #review details p, #reviewList label) {
+  color: var(--secondary-text);
+  border-color: var(--line);
+}
+[data-theme='dark'] #review #reviewNotes {
+  background: var(--pale);
+  color: #ded7ff;
+}
+[data-theme='dark'] .privacyWarning {
+  background: #103d34;
+  color: #c3f7e5;
+}
+[data-theme='dark'] #reviewList label:hover {
+  background: var(--field);
+}
+[data-theme='dark'] .agentLinks a {
+  background: var(--surface);
+  border-color: var(--stroke);
+}
+[data-theme='dark'] .agentLinks a:is(:hover, :focus-visible) {
+  background: var(--pale);
+  border-color: var(--purple);
+}
+[data-theme='dark'] .manual aside .primary {
+  background: #dcff48;
+  color: #052d27;
+}
+[data-theme='dark'] .manual aside .primary:hover {
+  background: white;
+}
+[data-theme='dark'] .promptActions .secondary {
+  border-color: #88aea9;
+}
+[data-theme='dark'] .promptActions .secondary:hover {
+  background: #15483e;
+}
+
+/* The separately hosted bookmark setup page has its own base styles. */
+[data-theme='dark'] main:has(> header) :is(.logo b, header span, h1 em, a:not(.action), summary) {
+  color: var(--purple);
+}
+[data-theme='dark'] main:has(> header) :is(.lead, .small, details p, .browsers button) {
+  color: var(--secondary-text);
+}
+[data-theme='dark'] .browsers {
+  background: var(--field);
+}
+[data-theme='dark'] main:has(> header) h2::before,
+[data-theme='dark'] main:has(> header) :is(.browsers [aria-pressed='true'], .once, .action.secondary) {
+  background: var(--pale);
+  color: var(--purple);
+}
+[data-theme='dark'] main:has(> header) .browsers [aria-pressed='true'] {
+  background: var(--paper);
+}
+[data-theme='dark'] main:has(> header) .action.secondary:hover {
+  background: var(--highlight);
+}
+[data-theme='dark'] main:has(> header) li {
+  border-color: var(--line);
+}
+[data-theme='dark'] main:has(> header) output {
+  color: #64ddb6;
+}

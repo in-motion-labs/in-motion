@@ -1,0 +1,260 @@
+/* Standalone guide. The header and appearance control use the studio styles. */
+.plain {
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 700;
+  min-height: 40px;
+  white-space: nowrap;
+}
+main.wrap {
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 42px clamp(44px, 6vw, 100px);
+  max-width: 1200px;
+  padding: clamp(28px, 4vw, 64px) 0 64px;
+}
+h1 {
+  font-size: clamp(43px, 5vw, 72px);
+  line-height: 1.02;
+  text-wrap: balance;
+  margin: 0 0 24px;
+}
+h2,
+h3 {
+  color: var(--ink);
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  font-weight: 800;
+}
+h3 {
+  font-size: 21px;
+}
+p {
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.lead {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+}
+article a,
+footer a,
+#agentStatus a {
+  display: inline;
+  color: var(--purple);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer a {
+  display: inline-flex;
+}
+.agentLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  gap: 10px;
+  margin: 22px 0 12px;
+  max-width: 570px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.agentLinks a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 2px 4px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+small {
+  margin: 0;
+  color: var(--dim);
+  font:
+    550 13px/1.4 Sans,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.agentLinks small {
+  grid-column: 1;
+}
+.agentLinks a::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  background: var(--purple);
+  clip-path: polygon(16% 6%, 94% 6%, 94% 84%, 78% 84%, 78% 33%, 15% 96%, 4% 85%, 67% 22%, 16% 22%);
+}
+.agentLinks a:is(:hover, :focus-visible) {
+  background: var(--pale);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+#agentStatus {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+/* The message panel keeps its own palette in both appearances. */
+aside {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  position: sticky;
+  top: 24px;
+  padding: clamp(24px, 3vw, 40px);
+  background: #052d27;
+  border-radius: 26px;
+  box-shadow: 0 16px 46px -24px #29203c33;
+  color: white;
+}
+aside h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(24px, 2.3vw, 32px);
+  color: inherit;
+}
+aside h2::after {
+  content: '';
+  width: 34px;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, #dcff48 0 8px, transparent 8px 13px);
+  transform: skew(-24deg);
+}
+#assistantPrompt {
+  color: #effcf4;
+  overflow-wrap: anywhere;
+  margin: 18px 0 24px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  user-select: all;
+}
+#assistantPrompt span {
+  display: block;
+  margin-top: 10px;
+  color: #c3e7db;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+.promptActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.promptActions button {
+  flex: 1 0 auto;
+  padding: 0 14px;
+  font-size: 15px;
+  min-height: 48px;
+}
+#copyPrompt {
+  background: #dcff48;
+  color: #052d27;
+}
+#copyPrompt:hover {
+  background: white;
+}
+#sharePrompt {
+  background: transparent;
+  color: white;
+  border-color: #88aea9;
+}
+#sharePrompt:hover {
+  background: #15483e;
+}
+#promptStatus {
+  margin-top: 14px;
+  color: #c3e7db;
+}
+ol {
+  padding: 0;
+  margin: 28px 0 40px;
+  list-style: none;
+  counter-reset: step;
+}
+li {
+  position: relative;
+  padding-left: 60px;
+  margin-bottom: 28px;
+}
+li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--purple);
+  background: var(--pale);
+  font-size: 21px;
+  font-weight: 900;
+}
+article section {
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+article section h2 {
+  font-size: clamp(30px, 2.6vw, 38px);
+}
+@media (max-height: 740px) {
+  aside {
+    position: static;
+  }
+}
+@media (max-width: 800px) {
+  main.wrap {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 624px;
+    gap: 26px;
+    padding-block: 24px 36px;
+  }
+  aside {
+    grid-area: auto;
+    position: static;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: clamp(36px, 9.5vw, 56px);
+  }
+  .lead,
+  p {
+    font-size: 16px;
+  }
+  li {
+    padding-left: 44px;
+  }
+  li::before {
+    top: -2px;
+    width: 32px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 480px) {
+  .agentLinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .agentLinks a {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .plain {
+    font-size: 12px;
+  }
+}

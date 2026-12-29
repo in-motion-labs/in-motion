@@ -37,6 +37,11 @@ const bundle = await build({
 const fonts = await Promise.all(
   [700, 800, 900].map(async (n) => [n, (await readFile('dist/' + n + '.ttf')).toString('base64')]),
 );
+// The archive uses the same artwork with neutral source labels on every output.
+for (const history of [false, true]) {
+  const base = stories.find((s) => !!s.recap.history === history && !s.recap.locations);
+  stories.push({ name: 'Archive ' + base.name, recap: { ...base.recap, archive: true } });
+}
 // Include ties, strong increases and declines, a large total, and a tiny
 // first year. Sweep all non-transition frames of the running-distance chart.
 for (const n of [2, 3]) {
@@ -144,6 +149,7 @@ try {
             samples++;
             const end = c.getImageData(0, 0, w, h).data;
             for (const { text, pixels, orig, left, top, width } of expected) {
+              if (example.recap.archive && /GARMIN/i.test(text)) throw Error('Incorrect archive attribution');
               let n = 0,
                 lost = 0;
               for (let p = 0; p < pixels.length; p += 4) {

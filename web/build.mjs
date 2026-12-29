@@ -36,8 +36,15 @@ const pages = await siteFiles(process.env.MOTION_SITE_URL);
 for (const [path, contents] of pages) await writeFile('dist/' + path, contents);
 for (const file of [
   'style.css',
+  'home.css',
+  'assets/cover-garmin.webp',
+  'assets/cover-strava.webp',
+  'assets/cover-travel.webp',
+  'strava.css',
+  'theme.css',
   'assets/icon.svg',
   'assets/in-motion.jpg',
+  'assets/recaps.jpg',
   'assets/cities.txt.gz',
   ...media,
 ]) {
@@ -79,10 +86,21 @@ await writeFile(
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cache-Control: no-cache
+/strava-guide.txt
+  X-Robots-Tag: noindex
 `,
 );
+// Run the preference check before paint, without inline code or a CSP exception.
 await build({
-  entryPoints: ['app.mjs'],
+  entryPoints: ['theme.mjs', 'home-route.mjs'],
+  bundle: true,
+  outdir: 'dist',
+  format: 'iife',
+  target: 'es2022',
+  minify: true,
+});
+await build({
+  entryPoints: ['home.mjs', 'app.mjs', 'assistant.mjs', 'strava-worker.mjs'],
   outdir: 'dist',
   bundle: true,
   format: 'esm',
@@ -94,5 +112,5 @@ await build({
   splitting: true,
   minify: true,
   legalComments: 'linked',
-  entryNames: 'app',
+  entryNames: '[name]',
 });

@@ -266,11 +266,24 @@ em {
   background: white;
   border-color: var(--ink);
 }
-.guide {
-  margin: 21px 0 0;
-  padding-right: 5px;
+.startLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 13px;
+}
+.guide,
+.assistantLink {
+  width: fit-content;
+  font-weight: 700;
+  text-decoration: none;
+  min-height: 40px;
   font-size: 14px;
   letter-spacing: -0.01em;
+}
+.assistantLink svg {
+  color: var(--purple);
 }
 .guide svg {
   transform: rotate(-45deg);
@@ -396,7 +409,8 @@ h2 {
   font-size: 14px;
 }
 .back {
-  margin-bottom: 23px;
+  min-height: 44px;
+  margin-bottom: 10px;
 }
 #meta {
   margin: 10px 0 23px;
@@ -843,8 +857,12 @@ dialog a {
   #drop span {
     font-size: 13px;
   }
-  .guide {
+  .startLinks {
     margin: -12px auto 0;
+    justify-content: center;
+  }
+  .guide,
+  .assistantLink {
     font-size: 13px;
   }
   footer {
@@ -867,7 +885,7 @@ dialog a {
     justify-self: center;
   }
   .back {
-    margin-bottom: 14px;
+    margin-bottom: 2px;
   }
   #meta {
     margin: 7px 0 16px;
@@ -897,8 +915,9 @@ dialog a {
   .fan {
     width: min(40vw, 18svh);
   }
-  .guide {
-    margin-top: -8px;
+  .startLinks {
+    flex-direction: column;
+    margin-top: -14px;
   }
   footer {
     justify-content: center;
@@ -1543,26 +1562,12 @@ html:has(#gallery[open]) {
   letter-spacing: -0.025em;
   margin-bottom: 3px;
 }
-.instructions .primary,
 .instructions .secondary {
+  text-align: center;
   width: 100%;
   padding: 10px 14px;
   height: auto;
   min-height: 48px;
-}
-.exportTip {
-  padding: 14px 16px;
-  font-size: 14px;
-  background: #e1f5e9;
-  color: #164638;
-  border-radius: 14px;
-  margin-bottom: 18px;
-}
-.supportLink {
-  display: block;
-  text-align: center;
-  padding-top: 15px;
-  font-size: 14px;
 }
 /* A phone can hand even Garmin's sign-in link to the app. Offer a copyable address. */
 .phoneExport {
@@ -1575,9 +1580,6 @@ html:has(#gallery[open]) {
   .desktopExport {
     display: none;
   }
-  #exportDialog ol {
-    margin: 12px 0 16px;
-  }
   .garminAddress {
     display: block;
     padding: 10px 12px;
@@ -1589,14 +1591,6 @@ html:has(#gallery[open]) {
     overflow-wrap: anywhere;
     -webkit-user-select: all;
     user-select: all;
-  }
-  #garminCopyStatus {
-    font-size: 14px;
-    text-align: center;
-    margin: 9px 0 18px;
-  }
-  #exportDialog .exportTip {
-    margin-bottom: 0;
   }
 }
 @media (max-width: 480px) {
@@ -1736,6 +1730,147 @@ html:has(#gallery[open]) {
 .manual aside .primary:hover {
   background: white;
 }
+.assistant main {
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+  row-gap: 42px;
+}
+.agentLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr));
+  gap: 10px;
+  margin: 22px 0 12px;
+  max-width: 570px;
+}
+.agentLinks a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 2px 4px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid #d8d2ef;
+  border-radius: 14px;
+  background: white;
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.agentLinks small {
+  grid-column: 1;
+  color: #58546a;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: normal;
+}
+.agentLinks a::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  background: var(--purple);
+  clip-path: polygon(16% 6%, 94% 6%, 94% 84%, 78% 84%, 78% 33%, 15% 96%, 4% 85%, 67% 22%, 16% 22%);
+}
+.agentLinks a:is(:hover, :focus-visible) {
+  background: var(--pale);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+#agentStatus {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#agentStatus a {
+  color: var(--purple);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .agentLinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .agentLinks a {
+    min-height: 46px;
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+}
+.assistant aside {
+  grid-column: 2;
+  grid-row: 1/3;
+  border: none;
+}
+.assistant aside div {
+  padding: clamp(24px, 3vw, 40px);
+}
+.assistant aside h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(24px, 2.3vw, 32px);
+}
+.assistant aside h2::after {
+  content: '';
+  width: 34px;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, #dcff48 0 8px, transparent 8px 13px);
+  transform: skew(-24deg);
+}
+#assistantPrompt {
+  color: #effcf4;
+  overflow-wrap: anywhere;
+  margin: 18px 0 24px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  user-select: all;
+}
+#assistantPrompt span {
+  display: block;
+  margin-top: 10px;
+  color: #c3e7db;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+.promptActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.promptActions button {
+  flex: 1 0 auto;
+  padding: 0 16px;
+  height: 48px;
+}
+.promptActions .secondary {
+  background: transparent;
+  color: white;
+  border-color: #88aea9;
+}
+.promptActions .secondary:hover {
+  background: #15483e;
+}
+#promptStatus {
+  display: block;
+  margin-top: 14px;
+  color: #c3e7db;
+  line-height: 1.4;
+}
+.assistant article > h2 {
+  margin: 0;
+}
+.assistant ol {
+  margin-top: 28px;
+}
+.assistant li h3 {
+  margin-top: 0;
+}
+@media (max-height: 660px) {
+  .assistant aside {
+    position: static;
+  }
+}
 @media (max-width: 800px) {
   .manual main {
     grid-template-columns: 1fr;
@@ -1745,6 +1880,20 @@ html:has(#gallery[open]) {
   }
   .manual aside {
     position: static;
+  }
+  .assistant aside {
+    grid-area: auto;
+  }
+  .assistant main {
+    padding-top: 14px;
+    gap: 26px;
+  }
+  .assistant h1 {
+    margin-bottom: 16px;
+    font-size: clamp(36px, 9.5vw, 56px);
+  }
+  .assistant .lead {
+    font-size: 16px;
   }
   .manual li {
     padding-left: 44px;
@@ -1764,4 +1913,110 @@ html:has(#gallery[open]) {
     justify-content: center;
     gap: 14px;
   }
+}
+
+/* Source identifiers for manual imports. Use distinct shapes as well as color. */
+.sourceMark {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 7px;
+  background: #e1f2ff;
+  color: #075481;
+  border-radius: 99px;
+  padding: 5px 13px 5px 6px;
+  letter-spacing: -.015em;
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.sourceMark svg:first-child:not(.logo svg, .fan svg) {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  background: var(--mark-color, #0874af);
+  color: white;
+  border-radius: 50%;
+}
+[data-source='strava'] .sourceMark { background: #ffe6d6; color: #963909; --mark-color: #cf4809; }
+[data-theme='dark'] .sourceMark { background: #173951; color: #b4e3ff; }
+[data-theme='dark'] [data-source='strava'] .sourceMark { background: #492b26; color: #ffc8a7; }
+@media (max-width: 800px) {
+  .sourceMark { font-size: 13px; margin-bottom: 14px; padding-block: 4px; }
+  .sourceMark svg:first-child:not(.logo svg, .fan svg) { width: 23px; height: 23px; }
+  #home:has(.sourceMark) { padding-top: 6px; }
+}
+@media (max-width: 480px) {
+  #home:has(.sourceMark) { padding-top: 0; gap: 20px; }
+  #home:has(.sourceMark) .fan { width: min(37vw, 16.5svh); }
+  #home:has(.sourceMark) .exhibit { gap: 18px; }
+  #home:has(.sourceMark) .startLinks { margin-top: -9px; gap: 0 15px; }
+}
+
+/* Keep the source menu on the importer start screen, before a file is opened. */
+.switcher {
+  width: max-content;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 20px;
+}
+.switcher summary { list-style: none; margin: 0; }
+.switcher summary::-webkit-details-marker { display: none; }
+.switcher summary:hover { box-shadow: 0 0 0 2px currentColor; }
+.sourceMark .chevron { width: 15px; height: 15px; stroke-width: 2; }
+.switcher[open] .chevron { transform: rotate(180deg); }
+.switcher nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: min(264px, 88vw);
+  left: 0;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 10px 32px #11102429;
+  text-align: left;
+}
+.switcher a, .allRecaps {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+.switcher a {
+  padding: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 11px;
+}
+.switcher a:hover { color: var(--purple); background: var(--pale); }
+.switcher a svg { margin-left: auto; }
+.switcher small, .caption small {
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: 7px;
+  vertical-align: middle;
+  margin: -.22em 0 0 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  color: #99370c;
+  background: #ffe6d6;
+}
+[data-theme='dark'] :is(.switcher, .caption) small {
+  color: #ffc8a7;
+  background: #492b26;
+}
+.allRecaps svg { color: var(--purple); }
+.exportIssue {
+  background: var(--pale);
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .switcher { margin: 0 auto 14px; }
+  .switcher nav { left: 50%; transform: translateX(-50%); }
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { BufferSource, Input, MP4 } from 'mediabunny';
 import { chromium } from 'playwright-core';
-import { sample } from './data.mjs';
-const url = new URL(process.env.SITE_URL || 'http://127.0.0.1:8787/');
+import { encode, pack, sample, summarize } from './data.mjs';
+const url = new URL('/garmin', process.env.SITE_URL || 'http://127.0.0.1:8787/');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const issues = [];
 try {
@@ -32,7 +32,7 @@ try {
   const el = (q) => p.locator(q);
   assert.equal(
     await p.getByRole('link', { name: 'Source on GitHub' }).getAttribute('href'),
-    'https://github.com/in-motion-labs/in-motion',
+    'https://github.com/in-motion-labs/in-motion#garmin-connect',
   );
   const checkWidth = async () =>
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -81,14 +81,14 @@ try {
   assert.equal(await el('#year').inputValue(), '2026');
   assert.equal(await el('#period').inputValue(), '1');
   await checkWidth();
-  await el('summary').click();
+  await el('#custom summary').click();
   await el('#period').selectOption('3');
   assert.match(await el('#headline').textContent(), /2024–2026/);
   await el('#period').selectOption('2');
   await el('#period').selectOption('1');
   await el('#find').click();
   await el('#places input').first().check();
-  await el('summary').click();
+  await el('#custom summary').click();
   await el('#share').click();
   await el('#url').waitFor();
   const target = await el('#url').inputValue();
@@ -103,6 +103,24 @@ try {
   assert.equal(viewer.url(), url.href);
   assert.equal(await viewer.locator('#stats').textContent(), '');
   await viewer.close();
+  // Bookmarks from before the source picker used the root for every version.
+  // The hash must survive on the client, with the same recap behind it.
+  async function legacyViewer(hash) {
+    const legacy = await ctx.newPage();
+    await legacy.goto(url.origin + '/' + hash, { waitUntil: 'commit' });
+    await legacy.locator('#studio').waitFor();
+    assert.equal(legacy.url(), url.href + hash);
+    assert.ok(await legacy.locator('#options').isHidden());
+    const stats = await legacy.locator('#stats').textContent();
+    await legacy.close();
+    return stats;
+  }
+  const original = summarize(sample(), '2026-12-31', 1, 'km');
+  original.d.profile = null;
+  const v1 = await encode(pack(original, false));
+  assert.match(v1, /^#v1\./);
+  assert.match(await legacyViewer(v1), /142\s*workouts/);
+  assert.equal(await legacyViewer(new URL(target).hash), await el('#stats').textContent());
   await p.keyboard.press('Escape');
   await p.setViewportSize({ width: 1280, height: 850 });
   await checkWidth();
@@ -161,14 +179,16 @@ try {
   assert.match(await el('#stats').textContent(), /3,372 m/);
   await el('#openWater').selectOption('mi');
   assert.match(await el('#stats').textContent(), /4,590 m/);
-  await el('summary').click();
+  await el('#custom summary').click();
   await el('#period').selectOption('2');
   assert.match(await el('#headline').textContent(), /2025–2026/);
   await el('#period').selectOption('1');
-  await el('summary').click();
+  await el('#custom summary').click();
   await el('#share').click();
   await el('#url').waitFor();
   const swimLink = await el('#url').inputValue();
+  assert.ok(swimLink.startsWith(url.href + '#v3.'));
+  assert.equal(await legacyViewer(new URL(swimLink).hash), await el('#stats').textContent());
   const friend = await ctx.newPage();
   await friend.goto(swimLink);
   await friend.locator('#studio').waitFor();

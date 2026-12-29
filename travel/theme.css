@@ -1,0 +1,199 @@
+/* Keep Travel's original dark palette as the fallback before the script loads. */
+:root {
+  --surface: #101825;
+  --pale: #243121;
+  --purple: var(--lime);
+  --ink: var(--white);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf9f5;
+  --white: #171624;
+  --lime: #5a36eb;
+  --dim: #615f70;
+  --line: #dfdde4;
+  --surface: #fff;
+  --pale: #f1edff;
+  --stroke: #c3c1cc;
+}
+
+/* Keep the dropdown above the hero, but below expanded playback. */
+header:has(> .themePicker) {
+  z-index: 2;
+}
+header:has(> .themePicker) > :nth-child(2) {
+  margin-left: auto;
+}
+.themePicker {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  margin-left: 10px;
+  color: var(--ink);
+}
+#themeToggle,
+#themeOptions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: inherit;
+  font:
+    700 14px/1.2 Sans,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+#themeToggle {
+  height: 40px;
+  min-width: 120px;
+  padding: 0 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50px;
+}
+#themeToggle:hover,
+#themeToggle[aria-expanded='true'] {
+  border-color: var(--purple);
+}
+.themePicker svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#themeToggle svg:last-child {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+#themeOptions {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 171px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 10px 32px #11102429;
+}
+#themeOptions label {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+}
+#themeOptions label:hover,
+#themeOptions label:has(:checked) {
+  background: var(--pale);
+  color: var(--purple);
+}
+#themeOptions input {
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 auto;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .themePicker {
+    margin-left: 3px;
+  }
+  #themeToggle {
+    min-width: 40px;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  #themeToggle b,
+  #themeToggle svg:last-child {
+    display: none;
+  }
+}
+#themeToggle b {
+  color: inherit;
+  font-weight: inherit;
+}
+
+[data-theme='light'] body {
+  background: radial-gradient(ellipse 48% 54% at 73% 46%, #dce3f4, transparent);
+}
+[data-theme='light'] :focus-visible {
+  outline-color: #7354ef;
+}
+[data-theme='light'] .intro {
+  color: #555362;
+}
+[data-theme='light'] .primary {
+  color: white;
+}
+[data-theme='light'] .primary:hover {
+  background: #4723cc;
+}
+[data-theme='light'] :is(.secondary, .round, select) {
+  background: var(--surface);
+  border-color: var(--stroke);
+  color: var(--ink);
+}
+[data-theme='light'] :is(.secondary, .round):hover {
+  background: var(--pale);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+[data-theme='light'] :is(#message, #large) {
+  color: #924108;
+}
+[data-theme='light'] #flight {
+  background: #fffffff2;
+  border-color: var(--line);
+  box-shadow: 0 9px 38px #11102421;
+}
+[data-theme='light'] #range {
+  color: var(--dim);
+}
+[data-theme='light'] footer button {
+  color: var(--ink);
+}
+[data-theme='light'] footer button:hover,
+[data-theme='light'] #back:hover {
+  color: var(--purple);
+}
+[data-theme='light'] #drop {
+  background: #f1edfff5;
+}
+[data-theme='light'] dialog {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme='light'] dialog::backdrop {
+  background: #11102470;
+}
+[data-theme='light'] #modes button {
+  color: var(--dim);
+  border-color: var(--stroke);
+}
+[data-theme='light'] #modes button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--ink);
+  border-color: #ab9bf5;
+}
+[data-theme='light'] #modes button:hover {
+  border-color: var(--purple);
+}
+[data-theme='light'] #modes button::before {
+  box-shadow: 0 0 0 1px #17162438;
+}
+
+/* The playback overlay and expanded controls always sit on dark imagery. */
+[data-theme='light'] :is(#bigPlay, #player.expanded) {
+  color-scheme: dark;
+  --lime: #c2ff57;
+  color: #fafbfe;
+}
+[data-theme='light'] #bigPlay:hover {
+  color: var(--lime);
+}

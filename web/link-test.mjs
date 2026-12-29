@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 import { files } from '../review/examples.mjs';
 import { lifetime } from './short.mjs';
 
-const home = new URL(process.env.SITE_URL || 'http://127.0.0.1:8787/');
+const home = new URL('/garmin', process.env.SITE_URL || 'http://127.0.0.1:8787/');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const log = [],
@@ -113,6 +113,17 @@ try {
   await recipient.waitForSelector('#url');
   assert.equal(await recipient.inputValue('#url'), tiny);
   await recipient.close();
+
+  // The old root link should read the very same record, without another write.
+  const oldRecipient = await page();
+  await oldRecipient.goto(home.origin + '/' + hash, { waitUntil: 'commit' });
+  await oldRecipient.waitForSelector('#studio');
+  assert.equal(oldRecipient.url(), tiny);
+  assert.equal(await oldRecipient.innerText('#stats'), stats);
+  assert.equal(log.length, 3);
+  assert.equal(log[2].method(), 'GET');
+  assert.equal(log[2].url(), post.url());
+  await oldRecipient.close();
 
   await p.keyboard.press('Escape');
   await p.selectOption('#period', '1');

@@ -1,0 +1,226 @@
+.chooser main {
+  padding: 32px 0 58px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.welcome {
+  text-align: center;
+  text-wrap: balance;
+  margin-bottom: clamp(36px, 5.5vh, 72px);
+}
+.welcome h1 {
+  font-size: clamp(64px, 7.4vw, 112px);
+  margin: 0;
+  line-height: 1;
+}
+.welcome em {
+  position: relative;
+}
+.welcome h1 svg {
+  position: absolute;
+  top: -0.14em;
+  right: -0.55em;
+  width: 0.56em;
+  height: 0.54em;
+  stroke-width: 5;
+}
+.welcome p {
+  color: var(--secondary-text);
+  font-size: clamp(17px, 1.5vw, 21px);
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  margin: 21px auto 0;
+  line-height: 1.45;
+}
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 30px);
+}
+.destinations:has(> :last-child:nth-child(2)) {
+  max-width: 790px;
+  margin-inline: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.destination {
+  text-decoration: none;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px #17152e12,
+    0 5px 14px #17152e08;
+  transition:
+    transform 0.24s,
+    box-shadow 0.24s;
+}
+.cover {
+  overflow: hidden;
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.35, 1);
+}
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  padding: clamp(18px, 1.9vw, 28px);
+}
+.caption h2 {
+  font-size: clamp(20px, 1.85vw, 27px);
+  letter-spacing: -0.051em;
+  font-weight: 800;
+  line-height: 1.14;
+  margin: 0;
+}
+.caption p {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  margin-top: 7px;
+}
+.go {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(36px, 3.4vw, 48px);
+  aspect-ratio: 1;
+  background: var(--pale);
+  color: var(--purple);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.caption .go svg {
+  width: 52%;
+  height: 52%;
+  stroke-width: 2.2;
+}
+.destination:focus-visible .go {
+  color: var(--paper);
+  background: var(--purple);
+}
+@media (hover: hover) {
+  .destination:hover {
+    box-shadow:
+      0 0 0 1px #17152e16,
+      0 14px 30px #17152e16;
+    transform: translateY(-5px);
+  }
+  .destination:hover .go {
+    color: var(--paper);
+    background: var(--purple);
+  }
+  .destination:hover img {
+    transform: scale(1.06);
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .caption {
+    padding: 16px;
+  }
+  .caption h2 {
+    font-size: 19px;
+  }
+  .destination {
+    border-radius: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .chooser main {
+    padding: clamp(8px, 3vh, 32px) 0 clamp(30px, 5vh, 54px);
+    max-width: 510px;
+  }
+  .welcome {
+    margin-bottom: 28px;
+  }
+  .welcome h1 {
+    font-size: clamp(52px, 14vw, 72px);
+  }
+  .welcome em {
+    display: block;
+    width: max-content;
+    margin: -0.03em auto 0;
+  }
+  .welcome h1 svg {
+    top: -0.08em;
+  }
+  .welcome p {
+    margin-top: 16px;
+    max-width: 24em;
+    line-height: 1.4;
+    font-size: clamp(15px, 4vw, 18px);
+  }
+  .chooser .destinations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .destination {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    min-height: clamp(86px, 25vw, 131px);
+    border-radius: 18px;
+  }
+  .cover {
+    position: relative;
+  }
+  .cover img {
+    position: absolute;
+    height: 100%;
+  }
+  .caption {
+    padding: 14px;
+    gap: 5px;
+  }
+  .caption h2 {
+    font-size: clamp(17px, 4.65vw, 23px);
+    text-wrap: balance;
+  }
+  .caption p {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .go {
+    width: 32px;
+  }
+}
+@media (max-width: 370px) {
+  .chooser main {
+    padding-top: 4px;
+  }
+  .welcome h1 {
+    font-size: 45px;
+  }
+  .welcome {
+    margin-bottom: 22px;
+  }
+  .caption {
+    padding: 10px;
+  }
+  .caption h2 {
+    font-size: 16px;
+  }
+  .caption p {
+    font-size: 13px;
+  }
+  .go {
+    width: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destination,
+  .go,
+  .cover img {
+    transition: none;
+  }
+  .destination:hover,
+  .destination:hover img {
+    transform: none;
+  }
+}
