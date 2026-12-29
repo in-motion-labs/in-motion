@@ -292,7 +292,16 @@ test('anonymous counters deduplicate actions and honor privacy settings', async 
   const { initMetrics, count } = browser.counters;
   initMetrics();
   for (const event of ['sample', 'import', 'copy', 'send_link', 'copy']) count(event);
+  initMetrics('not-a-category');
+  count('import');
+  initMetrics('guide');
+  count('import');
+  initMetrics('recap'); // A query parameter cannot impersonate a decoded link.
+  count('open_short');
+  count('import');
+  initMetrics('club');
   navigator.globalPrivacyControl = true;
+  count('import');
   count('play');
   navigator.globalPrivacyControl = false;
   navigator.doNotTrack = '1';
@@ -312,6 +321,14 @@ test('anonymous counters deduplicate actions and honor privacy settings', async 
       'copy:2,shared:2',
       'send_link:2,shared:0',
       'copy:0,shared:0',
+      'visit:0',
+      'import:0,tried:0',
+      'visit:0,from_guide:2',
+      'import:0,csv_guide:2,tried:0',
+      'visit:0',
+      'open_short:2,from_recap:2',
+      'import:0,csv_recap:2,tried:0',
+      'visit:0,from_club:2',
     ],
   );
   for (const [path, request] of sent) {
@@ -362,4 +379,34 @@ test('long stories keep all sports, stable posters and matching audio sections',
     );
     if (n > 10) assert.equal(scoreURL(story.length), 'score-40.m4a');
   }
+});
+
+test('search metadata exposes only the public pages and keeps forks independent', async () => {
+  const { siteFiles } = await import('./discovery.mjs');
+  const origin = 'https://example.org';
+  const generic = await siteFiles();
+  assert.equal(generic.size, 2);
+  assert.match(generic.get('index.html'), /href="\.\/garmin-csv-export.html"/);
+  for (const html of generic.values()) assert.doesNotMatch(html, /rel="canonical"|workers\.dev/);
+  for (const site of ['https://user@example.org', 'http://example.org', origin + '/foo', origin + '?x=1'])
+    await assert.rejects(siteFiles(site));
+  const site = await siteFiles(origin);
+  assert.deepEqual(
+    [...site.get('sitemap.xml').matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => m[1]),
+    [origin + '/', origin + '/garmin-csv-export'],
+  );
+  assert.ok(site.get('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
+  for (const [name, path] of [
+    ['index.html', '/'],
+    ['garmin-csv-export.html', '/garmin-csv-export'],
+  ]) {
+    const html = site.get(name);
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    assert.equal(data.url, origin + path);
+    assert.equal(data.image, origin + '/in-motion.jpg');
+    assert.ok(html.includes('rel="canonical" href="' + data.url + '"'));
+    assert.ok(html.includes('property="og:image" content="' + data.image + '"'));
+    assert.equal((html.match(/<h1>/g) || []).length, 1);
+  }
+  assert.doesNotMatch(site.get('garmin-csv-export.html'), /<script[^>]*src=/);
 });

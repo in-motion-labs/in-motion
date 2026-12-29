@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { siteFiles } from './discovery.mjs';
 import { readFile, writeFile, mkdir, rm, copyFile, readdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import woff from 'wawoff2';
@@ -31,7 +32,15 @@ const tracks = ['soundtrack.m4a', ...[12, 16, 20, 24, 28, 36, 40].map((n) => 'sc
 const assets = await readdir('assets');
 const music = tracks.every((name) => assets.includes(name));
 const media = music ? tracks.map((name) => 'assets/' + name) : [];
-for (const file of ['index.html', 'style.css', 'assets/cities.txt.gz', ...media]) {
+const pages = await siteFiles(process.env.MOTION_SITE_URL);
+for (const [path, contents] of pages) await writeFile('dist/' + path, contents);
+for (const file of [
+  'style.css',
+  'assets/icon.svg',
+  'assets/in-motion.jpg',
+  'assets/cities.txt.gz',
+  ...media,
+]) {
   await copyFile(file, 'dist/' + file.split('/').pop());
 }
 console.log('MP4 export with ' + (music ? 'optional soundtrack' : 'silent video'));

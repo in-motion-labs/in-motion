@@ -65,7 +65,9 @@ export async function handleMetrics(request, env) {
     if (!success) return empty(429);
     const batch = (await request.text()).split(',').map((row) => row.split(':'));
     if (
-      batch.length > 2 ||
+      batch.length > 3 ||
+      (batch.length === 3 &&
+        (batch[0][0] !== 'import' || !batch[1][0].startsWith('csv_') || batch[2][0] !== 'tried')) ||
       new Set(batch.map((row) => row[0])).size !== batch.length ||
       batch.some((row) => row.length !== 2 || !events.includes(row[0]) || !/^[012]$/.test(row[1]))
     )

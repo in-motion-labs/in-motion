@@ -30,7 +30,10 @@ try {
   });
   await p.goto(url.href);
   const el = (q) => p.locator(q);
-  assert.equal(await el('footer a').getAttribute('href'), 'https://github.com/in-motion-labs/in-motion');
+  assert.equal(
+    await p.getByRole('link', { name: 'Source on GitHub' }).getAttribute('href'),
+    'https://github.com/in-motion-labs/in-motion',
+  );
   const checkWidth = async () =>
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await checkWidth();

@@ -675,7 +675,7 @@ click('download', async () => {
   }
 });
 async function init() {
-  initMetrics();
+  initMetrics(location.hash ? null : new URLSearchParams(location.search).get('via'));
   try {
     await ready;
     poster([$('left'), $('right'), $('cover')], summarize(rowsDemo, '2026-12-31', 1, 'km'));

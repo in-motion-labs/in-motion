@@ -4,15 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#faf9f5" />
-    <title>In Motion · Your Garmin year in review</title>
+    <title>Free Garmin Year in Review Video | In Motion</title>
     <meta
       name="description"
-      content="Turn a Garmin activity export into a personal year-in-review video. Made in your browser."
+      content="Make a free Garmin year in review from your Garmin Connect CSV. Pick your sports, download a vertical MP4 or save story cards. Your file stays in your browser."
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%235339ee' d='M1 31L11 9H19L9 31ZM12 31L22 9H30L20 31ZM23 31L33 9H41L31 31Z'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
   </head>
@@ -64,7 +61,7 @@
         <div class="pitch">
           <h1>Your year<br /><em>in motion.</em></h1>
           <p class="intro">
-            Turn your Garmin activities into a personal recap. Share a video, story cards or a link.
+            Turn your Garmin Connect CSV into a free video recap. Pick your sports and download individual story cards.
           </p>
           <div id="drop">
             <input id="file" hidden type="file" accept=".csv,text/csv" />
@@ -190,6 +187,7 @@
         ><svg><use href="#lock" /></svg>Your CSV stays on this device</span
       >
       <div class="credits">
+        <a href="./garmin-csv-export.html">CSV export guide</a>
         <a href="https://github.com/in-motion-labs/in-motion" target="_blank" rel="noreferrer"
           >Source on GitHub</a
         >
@@ -308,10 +306,10 @@
       >
       <a
         class="supportLink"
-        href="https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8"
+        href="./garmin-csv-export.html"
         target="_blank"
         rel="noreferrer"
-        >Garmin’s export guide ↗</a
+        >Full guide and troubleshooting ↗</a
       >
     </dialog>
     <dialog id="privacy">
@@ -319,8 +317,9 @@
       <p>Your CSV stays on this device. No account is needed. Start over to clear your local preview.</p>
       <div id="metricsInfo" hidden>
         <p>
-          We count visits, imports, playback, downloads, sharing and errors. Only action names and repeat
-          flags go to our counters. No activity data, links or user IDs are included. This browser remembers
+          We count visits, imports, playback, downloads, sharing and errors. Some actions include a
+          category such as guide, club or shared recap. Only fixed action names and repeat flags go to
+          our counters. No activity data, links or user IDs are included. This browser remembers
           which actions it counted and the last day it counted each one.
         </p>
         <label class="toggle"><input type="checkbox" id="countUsage" />Allow anonymous usage counts</label>

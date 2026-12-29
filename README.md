@@ -2,7 +2,9 @@
 
 Turn a Garmin Connect activities CSV into a vertical year-in-review video. Your browser reads the file, draws the animation and exports the MP4. No account or API key required.
 
-**[Try In Motion](https://my.year-in-motion.workers.dev/)** · Choose **Play sample** to see a story made with fictional workouts.
+**[Make a free Garmin year in review](https://my.year-in-motion.workers.dev/?via=github)** · [Export your Garmin Connect CSV](https://my.year-in-motion.workers.dev/garmin-csv-export)
+
+Choose **Play sample** to see a story made with fictional workouts. Pick the sports to include in your own video, then save individual cards for any activity in your file.
 
 ![Four example frames showing running, swimming, yearly kilometres and an activity streak](docs/preview.png)
 
@@ -31,7 +33,7 @@ Your most frequent activity gets the opening scene. Training time breaks ties. R
 
 In Motion reads your CSV in memory and renders on your device. Cloudflare serves the page and assets. No account is required. Opening **Share link** creates a full link locally.
 
-The hosted site counts anonymous actions such as visits, successful imports, exports and shares. It sends a fixed action name and a repeat flag to the same Cloudflare Worker. The counters receive no recap data, unique user IDs or links. The browser keeps the last counted UTC day for each action in local storage. Disable usage counts under **Privacy & credits**. The site also honors Global Privacy Control and Do Not Track. The Worker limits event requests by IP and stores only daily and lifetime aggregates. Counts are estimates and can be affected by blocked requests, local storage resets, multiple devices and automated requests.
+The hosted site counts anonymous actions such as visits, successful imports, exports and shares. It sends fixed action names and repeat flags to the same Cloudflare Worker. Some visits and successful imports also count toward a preset link category such as the CSV guide or a shared recap. This category applies to the current page only. The counters receive no recap data, unique user IDs or links. The browser keeps the last counted UTC day for each action in local storage. Disable usage counts under **Privacy & credits**. The site also honors Global Privacy Control and Do Not Track. The Worker limits event requests by IP and stores only daily and lifetime aggregates. Counts are estimates and can be affected by blocked requests, local storage resets, multiple devices and automated requests.
 
 This public checkout leaves counting disabled by default. It never sends counters to the hosted site. The optional implementation is in [metrics.mjs](web/metrics.mjs) and [metrics-worker.mjs](web/metrics-worker.mjs).
 
@@ -60,6 +62,8 @@ npm run dev
 ```
 
 Open the local URL printed by Wrangler. No Garmin credentials or Cloudflare deployment are needed. For a static build, run `npm run build` and serve only `web/dist/` over HTTPS or localhost. A static-only host supports full links. Use Wrangler to enable short links.
+
+For a production build on a host with extensionless HTML routes, set `MOTION_SITE_URL` to your own HTTPS origin when building. This adds canonical URLs, preview metadata, structured data, robots.txt and a sitemap for the homepage and CSV guide. The default build works on static hosts without directing search engines to another deployment.
 
 ### How it works
 

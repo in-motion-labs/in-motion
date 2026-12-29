@@ -1,6 +1,11 @@
 // Only these fixed action codes may cross the wire. No event parameters,
 // identifiers, filenames, sport names, links or recap values.
+// Only a named entry point may affect this page's totals. Never save query strings
+// or carry a source across page loads. A recap counts only after successful decoding.
+const sources = ['guide', 'github', 'club', 'editorial', 'directory', 'community'];
+let entry = null;
 export const events = [
+  ...[...sources, 'recap'].flatMap((key) => ['from_' + key, 'csv_' + key]),
   'visit',
   'sample',
   'import',
@@ -30,8 +35,9 @@ export const events = [
 const pref = 'inMotion.skipCounts';
 const flags = 'inMotion.counted';
 const respectsPrivacy = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1';
-export function initMetrics() {
+export function initMetrics(source = null) {
   if (!__METRICS__) return;
+  entry = sources.includes(source) ? source : null;
   const toggle = document.getElementById('countUsage');
   document.getElementById('metricsInfo').hidden = false;
   try {
@@ -56,6 +62,12 @@ export function count(event) {
     const today = new Date().toISOString().slice(0, 10);
     const seen = JSON.parse(localStorage.getItem(flags) || '{}');
     const batch = [event];
+    if (event === 'open_short' || event === 'open_full') {
+      entry = 'recap';
+      batch.push('from_recap');
+    }
+    if (event === 'visit' && entry) batch.push('from_' + entry);
+    if (event === 'import' && entry) batch.push('csv_' + entry);
     if (event === 'import' || event === 'sample') batch.push('tried');
     if (['copy', 'send_link', 'send_video'].includes(event)) batch.push('shared');
     const body = batch

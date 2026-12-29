@@ -1583,3 +1583,150 @@ html:has(#gallery[open]) {
     font-size: 16px;
   }
 }
+
+/* Standalone guide. No app bundle, account or file access needed. */
+.manual .plain {
+  font-size: clamp(13px, 2vw, 16px);
+  text-decoration: none;
+  font-weight: 700;
+}
+.manual main {
+  grid-template-columns: minmax(0, 1.6fr) minmax(310px, 1fr);
+  gap: clamp(44px, 6vw, 100px);
+  align-items: start;
+  padding: clamp(28px, 4vw, 64px) 0 64px;
+}
+.manual h1 {
+  font-size: clamp(43px, 5vw, 72px);
+  line-height: 1.02;
+  text-wrap: balance;
+  margin-bottom: 24px;
+}
+.manual p {
+  color: #4e4a5e;
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.manual .lead {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+}
+.manual article a,
+.manual footer a {
+  color: var(--purple);
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.manual ol {
+  padding: 0;
+  margin: 40px 0;
+  list-style: none;
+  counter-reset: step;
+}
+.manual li {
+  position: relative;
+  padding-left: 60px;
+  margin-bottom: 28px;
+}
+.manual li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--purple);
+  background: var(--pale);
+  font-size: 21px;
+  font-weight: 900;
+}
+.manual h2,
+.manual h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.manual .troubleshoot {
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.manual .troubleshoot h2,
+.manual aside h2 {
+  font-size: clamp(30px, 2.6vw, 38px);
+  font-weight: 900;
+}
+.manual h3 {
+  margin-top: 26px;
+  font-size: 21px;
+}
+.manual .reference {
+  margin-top: 26px;
+  font-size: 15px;
+}
+.manual aside {
+  position: sticky;
+  top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 16px 46px -24px #29203c33;
+}
+.manual aside img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.manual aside div {
+  padding: clamp(20px, 2.4vw, 34px);
+  background: #052d27;
+  color: white;
+}
+.manual aside p {
+  color: #daf1e4;
+  font-size: 16px;
+  margin: 10px 0 22px;
+}
+.manual aside .primary {
+  color: #052d27;
+  background: #dcff48;
+  padding-inline: 10px;
+}
+.manual aside .primary:hover {
+  background: white;
+}
+@media (max-width: 800px) {
+  .manual main {
+    grid-template-columns: 1fr;
+    max-width: 624px;
+    gap: 34px;
+    padding-bottom: 36px;
+  }
+  .manual aside {
+    position: static;
+  }
+  .manual li {
+    padding-left: 44px;
+  }
+  .manual li::before {
+    top: -2px;
+    width: 32px;
+    font-size: 17px;
+  }
+  .manual h2 {
+    font-size: 22px;
+  }
+  .manual p {
+    font-size: 16px;
+  }
+  .manual footer {
+    justify-content: center;
+    gap: 14px;
+  }
+}
