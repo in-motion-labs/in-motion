@@ -284,33 +284,29 @@
     <dialog class="instructions" id="exportDialog" aria-labelledby="exportTitle">
       <h2 id="exportTitle">Export your Garmin CSV</h2>
       <div class="phoneExport">
-        <a
-          class="primary"
-          href="https://connect.garmin.com/signin/?service=https%3A%2F%2Fconnect.garmin.com%2Fapp%2Factivities"
-          target="_blank"
-          rel="noreferrer"
-          >Open Garmin website ↗</a
-        >
-        <div class="garminFallback">
-          App opens instead?
-          <button id="copyGarmin" type="button">Copy web address</button>
-        </div>
-        <p id="garminCopyStatus" role="status"></p>
+        <button class="primary" type="button" id="copyGarmin">Copy Garmin web address</button>
+        <p id="garminCopyStatus" role="status">Paste it into a new tab’s address bar to avoid opening the app.</p>
+        <code class="garminAddress" id="manualAddress" hidden></code>
       </div>
       <ol>
         <li>
-          <b>Sign in to Garmin Connect</b>Choose <strong>Activities → All Activities</strong> on the website.
+          <b>Sign in to Garmin Connect</b>Choose <strong>Activities → All Activities</strong>.
+          <span class="phoneExport">Turn on <strong>Desktop site</strong> in your browser menu.</span>
         </li>
         <li>
-          <b>Load the full year</b>Clear filters and scroll down to the earliest workout you want to include.
+          <b>Load the full year</b>Clear filters and scroll down until the oldest workout you want appears.
+          Garmin exports only the activities it has loaded.
         </li>
         <li>
-          <b>Choose Export CSV</b>Look above the list on the right.
-          <span class="phoneExport">If it’s missing, request the desktop site in your browser menu.</span>
-          Return here and select the CSV with English column headings.
+          <b>Choose Export CSV</b>Scroll back to the top right of the list. Return here and choose the
+          downloaded CSV with English column headings.
         </li>
       </ol>
-      <p class="exportTip">
+      <p class="exportTip phoneExport">
+        <strong>No Export CSV button?</strong> Turn your phone sideways and try 75% page zoom in the browser
+        menu. If it’s still missing, export on a computer.
+      </p>
+      <p class="exportTip desktopExport">
         <strong>Only 20 activities?</strong> Scroll down, wait for older rows to load and export again.
       </p>
       <a

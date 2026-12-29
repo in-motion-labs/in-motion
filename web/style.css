@@ -1564,7 +1564,7 @@ html:has(#gallery[open]) {
   padding-top: 15px;
   font-size: 14px;
 }
-/* Phones may hand the direct Activities link to Garmin's app. Use web sign-in instead. */
+/* A phone can hand even Garmin's sign-in link to the app. Offer a copyable address. */
 .phoneExport {
   display: none;
 }
@@ -1578,26 +1578,22 @@ html:has(#gallery[open]) {
   #exportDialog ol {
     margin: 12px 0 16px;
   }
-  .garminFallback {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 6px;
-    align-items: center;
-    justify-content: center;
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  #copyGarmin {
-    min-height: 44px;
-    color: var(--purple);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .garminAddress {
+    display: block;
+    padding: 10px 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    font: 700 14px/1.45 DM, sans-serif;
+    background: var(--pale);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
   }
   #garminCopyStatus {
     font-size: 14px;
     text-align: center;
-    margin: 0;
+    margin: 9px 0 18px;
   }
   #exportDialog .exportTip {
     margin-bottom: 0;

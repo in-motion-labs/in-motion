@@ -47,9 +47,10 @@ try {
   await click('.guide');
   assert.ok(await el('#exportDialog').isVisible());
   const activities = 'https://connect.garmin.com/app/activities';
-  const signIn = 'https://connect.garmin.com/signin/?service=' + encodeURIComponent(activities);
   const action = el('#exportDialog .primary:visible');
-  assert.equal(await action.getAttribute('href'), signIn);
+  assert.equal(await action.getAttribute('id'), 'copyGarmin');
+  assert.equal(await el('#exportDialog a[href*="connect.garmin.com"]:visible').count(), 0);
+  assert.match(await el('#exportDialog').innerText(), /75% page zoom/);
   // Keep the user's clipboard untouched during both copy tests.
   await page.evaluate(() => {
     const clipboard = {
@@ -69,6 +70,12 @@ try {
   });
   await click('#copyGarmin');
   assert.match(await el('#garminCopyStatus').innerText(), /Press and hold/);
+  assert.equal(await el('#manualAddress').innerText(), activities);
+  assert.ok(await el('#manualAddress').isVisible());
+  await page.keyboard.press('Escape');
+  await click('.guide');
+  assert.ok(await el('#manualAddress').isHidden());
+  assert.match(await el('#garminCopyStatus').innerText(), /new tab/);
   await page.evaluate(() => delete navigator.clipboard);
   await page.setViewportSize({ width: 1280, height: 900 });
   assert.equal(await action.getAttribute('href'), activities);
@@ -79,7 +86,8 @@ try {
   const guideLink = guide.locator('article li a:visible');
   assert.equal(await guideLink.getAttribute('href'), activities);
   await guide.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await guideLink.getAttribute('href'), signIn);
+  assert.equal(await guideLink.count(), 0);
+  assert.equal(await guide.locator('.garminAddress:visible').innerText(), activities);
   await guide.close();
   await page.keyboard.press('Escape');
   await el('#choose:enabled').waitFor();

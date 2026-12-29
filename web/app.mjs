@@ -46,18 +46,23 @@ click('showExport', () => {
   $('helpDialog').close();
   $('exportDialog').showModal();
 });
+const copyStatus = $('garminCopyStatus');
+const copyHint = copyStatus.textContent;
 click('copyGarmin', async () => {
-  const status = $('garminCopyStatus');
+  const address = $('garminActivities').href;
   try {
-    await navigator.clipboard.writeText($('garminActivities').href);
-    status.textContent = 'Copied! Paste into the address bar in Safari or Chrome.';
+    await navigator.clipboard.writeText(address);
+    $('manualAddress').hidden = true;
+    copyStatus.textContent = 'Copied! Paste into the address bar of a new browser tab.';
   } catch {
-    status.textContent =
-      'Press and hold “Open Garmin website”, copy the link and paste it into your browser’s address bar.';
+    copyStatus.textContent = 'Press and hold to copy the address below. Paste it into a new tab’s address bar.';
+    $('manualAddress').textContent = address;
+    $('manualAddress').hidden = false;
   }
 });
 $('exportDialog').addEventListener('close', () => {
-  $('garminCopyStatus').textContent = '';
+  copyStatus.textContent = copyHint;
+  $('manualAddress').hidden = true;
 });
 const rowsDemo = sample(),
   music = __SOUNDTRACK__ ? new PreviewMusic() : null;
