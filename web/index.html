@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <title>In Motion · Your Garmin year in review</title>
+    <meta
+      name="description"
+      content="Turn a Garmin activity export into a personal year-in-review video. Made in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%235339ee' d='M1 31L11 9H19L9 31ZM12 31L22 9H30L20 31ZM23 31L33 9H41L31 31Z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="upload" viewBox="0 0 24 24">
+        <path d="M12 15V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+        <rect x="4" y="10" width="16" height="11" rx="3" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z" stroke="none" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14" /></symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path d="m9 15 6-6m-4-3 2-2a5 5 0 1 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3" />
+      </symbol>
+      <symbol id="help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9 9a3 3 0 1 1 5 2.25c-1 .75-2 .75-2 2.5M12 17h.01" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" stroke-width="3" /></symbol>
+      <symbol id="saveIcon" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4" />
+      </symbol>
+      <symbol id="camera" viewBox="0 0 24 24">
+        <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+    </svg>
+    <header class="wrap">
+      <a class="logo" href="./" aria-label="In Motion home"
+        ><svg viewBox="0 0 56 40">
+          <path fill="currentColor" d="M0 35 14 5h10L10 35Zm15 0L29 5h10L25 35Zm15 0L44 5h10L40 35Z" /></svg
+        >In Motion</a
+      ><button class="plain" data-dialog="helpDialog">
+        <svg><use href="#help" /></svg> How it works
+      </button>
+    </header>
+    <main class="wrap">
+      <section id="home">
+        <div class="pitch">
+          <h1>Your year<br /><em>in motion.</em></h1>
+          <p class="intro">
+            Turn your Garmin activities into a personal recap. Share a video, story cards or a link.
+          </p>
+          <div id="drop">
+            <input id="file" hidden type="file" accept=".csv,text/csv" />
+            <button class="primary" id="choose" disabled>
+              <svg><use href="#upload" /></svg>Choose Garmin CSV
+            </button>
+            <span>or drag and drop it here</span>
+          </div>
+          <button class="guide" data-dialog="exportDialog">
+            How to export your Garmin CSV <svg><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div class="exhibit">
+          <div class="fan" aria-hidden="true">
+            <canvas id="left" width="540" height="960"></canvas
+            ><canvas id="right" width="540" height="960"></canvas
+            ><canvas id="cover" width="810" height="1440"></canvas>
+            <svg class="flash" viewBox="0 0 92 96"><path d="M30 89 8 72M52 68 24 25M75 57l3-43" /></svg>
+            <svg class="twinkle" viewBox="0 0 84 95">
+              <path d="M45 1Q46 42 84 53Q45 51 36 95Q37 54 0 44Q38 43 45 1Z" />
+            </svg>
+          </div>
+          <button class="watch" id="demo" disabled>
+            <svg><use href="#play" /></svg>Play sample
+          </button>
+        </div>
+      </section>
+      <section id="studio" hidden>
+        <div class="settings">
+          <button class="plain back" id="back">← &nbsp; Start over</button>
+          <h2 id="headline">Your recap</h2>
+          <p id="meta"></p>
+          <div id="options">
+            <div class="fields">
+              <label>Recap year<select id="year"></select></label
+              ><label
+                >CSV distance<select id="unit">
+                  <option value="km">Kilometres</option>
+                  <option value="mi">Miles</option>
+                </select></label
+              >
+            </div>
+            <div id="swims" hidden>
+              <div class="fields">
+                <label id="poolField"
+                  >Pool swim units<select id="pool"></select
+                  ><small id="poolInfo"></small
+                ></label>
+                <label id="openField"
+                  >Open water units<select id="openWater"></select
+                  ><small id="openInfo"></small
+                ></label>
+              </div>
+              <p>Check the swim totals. These settings only affect distances without a unit in the CSV.</p>
+            </div>
+            <details id="custom">
+              <summary>Story options</summary>
+              <label id="comparison">Compare years<select id="period"></select></label>
+              <label id="dateLabel">Include through <input type="date" id="cutoff" /></label>
+              <button id="find" class="plain">Find places in run titles</button>
+              <div id="places"></div>
+            </details>
+          </div>
+          <div class="stats" id="stats"></div>
+          <section id="ranking" hidden>
+            <h3>Top activities <span>By session count</span></h3>
+            <ol id="leaders"></ol>
+          </section>
+          <div class="filmSettings">
+            <label class="toggle"><input type="checkbox" id="music" checked />Include music</label>
+            <button id="editSports" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+                <circle cx="9.5" cy="7" r="2.5" />
+                <circle cx="14.5" cy="17" r="2.5" />
+              </svg>
+              <span>Video activities</span>
+            </button>
+          </div>
+          <div class="actions">
+            <button class="primary" id="download">Create MP4</button
+            ><button class="secondary" id="share">
+              <svg><use href="#link" /></svg>Share link
+            </button>
+          </div>
+          <div class="actions" id="saved" hidden>
+            <a class="primary" id="save">Download MP4</a
+            ><button class="secondary" id="native" hidden>Share video</button>
+          </div>
+          <div id="rendering" hidden>
+            <progress max="1" value="0"></progress>
+            <div>
+              <span role="status" id="status"></span><button class="plain" id="cancel">Cancel</button>
+            </div>
+          </div>
+          <button id="openGallery" aria-haspopup="dialog">
+            <span id="miniCards" aria-hidden="true"></span>
+            <span>Story gallery<small id="gallerySummary"></small></span>
+            <svg aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div class="player">
+          <canvas
+            id="screen"
+            width="540"
+            height="960"
+            role="img"
+            aria-label="Animated recap preview"
+          ></canvas>
+          <div class="controls">
+            <button class="plain" id="toggle" aria-label="Play">
+              <svg><use href="#play" /></svg></button
+            ><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Story time" /><span
+              id="time"
+            ></span>
+          </div>
+        </div>
+      </section>
+      <p id="notice" hidden role="alert"></p>
+    </main>
+    <footer class="wrap">
+      <span
+        ><svg><use href="#lock" /></svg>Your CSV stays on this device</span
+      >
+      <div class="credits">
+        <a href="https://github.com/in-motion-labs/in-motion" target="_blank" rel="noreferrer"
+          >Source on GitHub</a
+        >
+        <button class="plain" data-dialog="privacy">Privacy &amp; credits</button>
+      </div>
+    </footer>
+    <template id="galleryItem">
+      <div class="galleryItem">
+        <button class="pickCard" aria-pressed="false">
+          <canvas width="360" height="640" aria-hidden="true"></canvas>
+          <span class="tick"
+            ><svg aria-hidden="true"><use href="#check" /></svg
+          ></span>
+        </button>
+        <button class="enlarge" aria-haspopup="dialog">
+          <span></span><svg aria-hidden="true"><use href="#expand" /></svg>
+        </button>
+      </div>
+    </template>
+    <dialog id="gallery" aria-labelledby="galleryTitle" aria-describedby="galleryHint">
+      <div class="galleryHeading">
+        <div>
+          <h2 id="galleryTitle">Story gallery</h2>
+          <div id="galleryHint"></div>
+        </div>
+        <button id="currentFrame" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#camera" /></svg>Current frame
+        </button>
+      </div>
+      <div class="galleryModes" id="galleryModes" role="group" aria-label="Gallery mode" hidden>
+        <button id="photoMode" aria-pressed="true">Download cards</button>
+        <button id="videoMode" aria-pressed="false">Video activities</button>
+      </div>
+      <div id="cardGrid"></div>
+      <div class="galleryBar">
+        <div class="chooseCards">
+          <span id="selection" role="status"></span>
+          <button id="allCards">Select all</button>
+        </div>
+        <button class="primary" id="applySports" hidden>
+          Update video <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </button>
+        <button class="primary" id="saveCards" disabled>
+          <svg aria-hidden="true"><use href="#saveIcon" /></svg><span>Download</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="lightbox" aria-labelledby="cardTitle">
+      <div class="detailHeading" aria-live="polite">
+        <span id="cardNumber"></span>
+        <h2 id="cardTitle"></h2>
+      </div>
+      <div class="cardStage">
+        <button id="previousCard" aria-label="Previous card">
+          <svg><use href="#arrow" /></svg>
+        </button>
+        <canvas id="fullCard" width="540" height="960" aria-hidden="true"></canvas>
+        <button id="nextCard" aria-label="Next card">
+          <svg><use href="#arrow" /></svg>
+        </button>
+      </div>
+      <div class="detailBar">
+        <button id="pickPreview" aria-pressed="false">
+          <span class="tick"
+            ><svg aria-hidden="true"><use href="#check" /></svg></span
+          ><span class="pickText">Select</span>
+        </button>
+        <button class="primary" id="saveCard">
+          <svg aria-hidden="true"><use href="#saveIcon" /></svg><span>Download PNG</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog class="instructions" id="helpDialog" aria-labelledby="howTitle">
+      <h2 id="howTitle">How it works</h2>
+      <ol>
+        <li>
+          <b>Start with your activities</b>Choose your Garmin CSV or play the sample. Your file stays in
+          this browser.
+        </li>
+        <li>
+          <b>Make it yours</b>Pick a year and check your distance units. All sports start selected. Use
+          <strong>Video activities</strong> to change which sports count toward your recap.
+        </li>
+        <li>
+          <b>Preview and share</b>Download a video, send a recap link or open
+          <strong>Story gallery</strong> to save cards. You can still download cards for sports you left
+          out.
+        </li>
+      </ol>
+      <button class="secondary" id="showExport">
+        How to export your Garmin CSV <svg><use href="#arrow" /></svg>
+      </button>
+    </dialog>
+    <dialog class="instructions" id="exportDialog" aria-labelledby="exportTitle">
+      <h2 id="exportTitle">Export your Garmin CSV</h2>
+      <ol>
+        <li>
+          <b>Open Garmin Connect on a computer</b>Sign in on the website. In the left menu, choose
+          <strong>Activities → All Activities</strong>.
+        </li>
+        <li>
+          <b>Load the full year</b>Clear activity filters and scroll down until you see the earliest workout
+          you want to include. For comparisons, load each year you need.
+        </li>
+        <li>
+          <b>Choose Export CSV</b>Look above the activity list on the right. Return here and choose the
+          downloaded file. English column headings are required.
+        </li>
+      </ol>
+      <p class="exportTip">
+        <strong>Only 20 activities?</strong> Scroll farther down in Garmin Connect, wait for older rows to
+        load and export again.
+      </p>
+      <a class="primary" href="https://connect.garmin.com/app/activities" target="_blank" rel="noreferrer"
+        >Open Garmin Connect ↗</a
+      >
+      <a
+        class="supportLink"
+        href="https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8"
+        target="_blank"
+        rel="noreferrer"
+        >Garmin’s export guide ↗</a
+      >
+    </dialog>
+    <dialog id="privacy">
+      <h2>Private by default</h2>
+      <p>Your CSV stays on this device. No account is needed. Start over to clear your local preview.</p>
+      <div id="metricsInfo" hidden>
+        <p>
+          We count visits, imports, playback, downloads, sharing and errors. Only action names and repeat
+          flags go to our counters. No activity data, links or user IDs are included. This browser remembers
+          which actions it counted and the last day it counted each one.
+        </p>
+        <label class="toggle"><input type="checkbox" id="countUsage" />Allow anonymous usage counts</label>
+      </div>
+      <p>
+        Full links carry an unencrypted recap after the # and have no expiry. Creating a short link stores
+        an encrypted summary on Cloudflare for 30 days. The key travels in the link after the #. Anyone with
+        either link can read, save or forward your recap. Links can stay in browser history and can’t be
+        revoked. Check your selected places before sharing.
+      </p>
+      <p>
+        Independent of Garmin. Graphics by In Motion. Type set in
+        <a href="./font-license.txt">DM Sans</a>. Location suggestions use a local index of
+        <a href="https://www.geonames.org/" rel="noreferrer" target="_blank">GeoNames</a> data, adapted
+        under
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a
+        >. MP4 export uses
+        <a href="https://github.com/Vanilagy/mediabunny" rel="noreferrer" target="_blank">Mediabunny</a>
+        (MPL 2.0). See
+        <a href="./third-party.txt" target="_blank" rel="noreferrer">licenses and source links</a>.
+      </p>
+    </dialog>
+    <dialog id="shareDialog">
+      <h2>Share your story</h2>
+      <p id="sharing"></p>
+      <div class="linkRow">
+        <label for="url" id="linkType">Full link</label>
+        <button id="shorten" type="button">Create short link</button>
+      </div>
+      <textarea
+        id="url"
+        readonly
+        rows="1"
+        aria-label="Recap link"
+        aria-describedby="linkInfo"
+        spellcheck="false"
+      ></textarea>
+      <p id="linkInfo" role="status"></p>
+      <p id="linkError" role="alert" hidden></p>
+      <div class="actions">
+        <button id="copy" class="primary" autofocus>Copy link</button
+        ><button id="send" class="secondary">Share…</button>
+      </div>
+      <p class="shareNote">Anyone with the link can view, save or forward this recap.</p>
+    </dialog>
+  </body>
+</html>

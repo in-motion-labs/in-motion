@@ -1,0 +1,21 @@
+# Allowlist the public app. Local exports, builds, editor settings and reports stay out.
+*
+!/.gitignore
+!/*.cjs
+!/LICENSE
+!/README.md
+!/THIRD_PARTY.md
+!/web/
+!/web/*.mjs
+!/web/index.html
+!/web/style.css
+!/web/package.json
+!/web/package-lock.json
+!/web/wrangler.jsonc
+!/web/assets/
+!/web/assets/cities.txt.gz
+!/review/
+!/review/examples.mjs
+!/docs/
+!/docs/preview.png
+!/web/assets/geonamescache-license.txt

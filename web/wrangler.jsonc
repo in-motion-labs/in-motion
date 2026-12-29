@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "in-motion",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "worker.mjs",
+  "durable_objects": {
+    "bindings": [{ "name": "RECAPS", "class_name": "Recap" }]
+  },
+  "migrations": [{ "tag": "recaps-v1", "new_sqlite_classes": ["Recap"] }],
+  "ratelimits": [
+    { "name": "CREATES", "namespace_id": "716031", "simple": { "limit": 12, "period": 60 } },
+    { "name": "READS", "namespace_id": "716032", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "assets": { "directory": "./dist" }
+}
