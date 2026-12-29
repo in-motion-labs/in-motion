@@ -1564,6 +1564,45 @@ html:has(#gallery[open]) {
   padding-top: 15px;
   font-size: 14px;
 }
+/* Phones may hand the direct Activities link to Garmin's app. Use web sign-in instead. */
+.phoneExport {
+  display: none;
+}
+@media (max-width: 800px), (any-pointer: coarse) {
+  .phoneExport {
+    display: revert;
+  }
+  .desktopExport {
+    display: none;
+  }
+  #exportDialog ol {
+    margin: 12px 0 16px;
+  }
+  .garminFallback {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  #copyGarmin {
+    min-height: 44px;
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #garminCopyStatus {
+    font-size: 14px;
+    text-align: center;
+    margin: 0;
+  }
+  #exportDialog .exportTip {
+    margin-bottom: 0;
+  }
+}
 @media (max-width: 480px) {
   .instructions {
     padding: 24px 19px;

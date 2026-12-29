@@ -46,6 +46,19 @@ click('showExport', () => {
   $('helpDialog').close();
   $('exportDialog').showModal();
 });
+click('copyGarmin', async () => {
+  const status = $('garminCopyStatus');
+  try {
+    await navigator.clipboard.writeText($('garminActivities').href);
+    status.textContent = 'Copied! Paste into the address bar in Safari or Chrome.';
+  } catch {
+    status.textContent =
+      'Press and hold “Open Garmin website”, copy the link and paste it into your browser’s address bar.';
+  }
+});
+$('exportDialog').addEventListener('close', () => {
+  $('garminCopyStatus').textContent = '';
+});
 const rowsDemo = sample(),
   music = __SOUNDTRACK__ ? new PreviewMusic() : null;
 if (!__SOUNDTRACK__) {

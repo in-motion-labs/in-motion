@@ -283,25 +283,42 @@
     </dialog>
     <dialog class="instructions" id="exportDialog" aria-labelledby="exportTitle">
       <h2 id="exportTitle">Export your Garmin CSV</h2>
+      <div class="phoneExport">
+        <a
+          class="primary"
+          href="https://connect.garmin.com/signin/?service=https%3A%2F%2Fconnect.garmin.com%2Fapp%2Factivities"
+          target="_blank"
+          rel="noreferrer"
+          >Open Garmin website ↗</a
+        >
+        <div class="garminFallback">
+          App opens instead?
+          <button id="copyGarmin" type="button">Copy web address</button>
+        </div>
+        <p id="garminCopyStatus" role="status"></p>
+      </div>
       <ol>
         <li>
-          <b>Open Garmin Connect on a computer</b>Sign in on the website. In the left menu, choose
-          <strong>Activities → All Activities</strong>.
+          <b>Sign in to Garmin Connect</b>Choose <strong>Activities → All Activities</strong> on the website.
         </li>
         <li>
-          <b>Load the full year</b>Clear activity filters and scroll down until you see the earliest workout
-          you want to include. For comparisons, load each year you need.
+          <b>Load the full year</b>Clear filters and scroll down to the earliest workout you want to include.
         </li>
         <li>
-          <b>Choose Export CSV</b>Look above the activity list on the right. Return here and choose the
-          downloaded file. English column headings are required.
+          <b>Choose Export CSV</b>Look above the list on the right.
+          <span class="phoneExport">If it’s missing, request the desktop site in your browser menu.</span>
+          Return here and select the CSV with English column headings.
         </li>
       </ol>
       <p class="exportTip">
-        <strong>Only 20 activities?</strong> Scroll farther down in Garmin Connect, wait for older rows to
-        load and export again.
+        <strong>Only 20 activities?</strong> Scroll down, wait for older rows to load and export again.
       </p>
-      <a class="primary" href="https://connect.garmin.com/app/activities" target="_blank" rel="noreferrer"
+      <a
+        id="garminActivities"
+        class="primary desktopExport"
+        href="https://connect.garmin.com/app/activities"
+        target="_blank"
+        rel="noreferrer"
         >Open Garmin Connect ↗</a
       >
       <a

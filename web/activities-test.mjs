@@ -46,10 +46,41 @@ try {
   await page.keyboard.press('Escape');
   await click('.guide');
   assert.ok(await el('#exportDialog').isVisible());
-  assert.match(
-    await el('#exportDialog .primary').getAttribute('href'),
-    /connect.garmin.com\/app\/activities/,
-  );
+  const activities = 'https://connect.garmin.com/app/activities';
+  const signIn = 'https://connect.garmin.com/signin/?service=' + encodeURIComponent(activities);
+  const action = el('#exportDialog .primary:visible');
+  assert.equal(await action.getAttribute('href'), signIn);
+  // Keep the user's clipboard untouched during both copy tests.
+  await page.evaluate(() => {
+    const clipboard = {
+      async writeText(address) {
+        window.copied = address;
+      },
+    };
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+  });
+  await click('#copyGarmin');
+  assert.equal(await page.evaluate(() => window.copied), activities);
+  assert.match(await el('#garminCopyStatus').innerText(), /Copied/);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new Error('Clipboard denied');
+    };
+  });
+  await click('#copyGarmin');
+  assert.match(await el('#garminCopyStatus').innerText(), /Press and hold/);
+  await page.evaluate(() => delete navigator.clipboard);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  assert.equal(await action.getAttribute('href'), activities);
+  assert.ok(await el('#copyGarmin').isHidden());
+  await page.setViewportSize({ width: 390, height: 844 });
+  const guide = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  await guide.goto(new URL(await el('#exportDialog .supportLink').getAttribute('href'), home).href);
+  const guideLink = guide.locator('article li a:visible');
+  assert.equal(await guideLink.getAttribute('href'), activities);
+  await guide.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await guideLink.getAttribute('href'), signIn);
+  await guide.close();
   await page.keyboard.press('Escape');
   await el('#choose:enabled').waitFor();
   await el('#file').setInputFiles({
