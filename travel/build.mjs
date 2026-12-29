@@ -1,5 +1,7 @@
 import { build } from 'esbuild';
 import { mkdir, rm, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { siteFiles } from './discovery.mjs';
+const pages = await siteFiles(process.env.TRAVEL_SITE_URL);
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
 await build({
@@ -13,8 +15,8 @@ await build({
   legalComments: 'eof',
 });
 // Explicit, closed list. Never scan the working tree for media or data.
+for (const [file, content] of pages) await writeFile('dist/' + file, content);
 for (const file of [
-  'index.html',
   'style.css',
   'theme.css',
   'theme.js',
@@ -22,7 +24,6 @@ for (const file of [
   '_headers',
   'assistant.css',
   'assistant.js',
-  'assistant.html',
 ]) await copyFile(file, 'dist/' + file);
 for (const file of [
   'earth.jpg',

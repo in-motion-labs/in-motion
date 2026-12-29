@@ -75,6 +75,7 @@ async function run() {
   await p.keyboard.press('Escape');
   await click('.assistantLink');
   await q('#assistantPrompt').waitFor();
+  assert.equal(await q('.agentLinks a').count(), 6);
   await click('header .plain');
   await q('#from:not(:empty)').waitFor();
   await click('#demo');

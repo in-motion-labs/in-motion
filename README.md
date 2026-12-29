@@ -81,6 +81,12 @@ The browser generates a fresh 128-bit AES-GCM key and 96-bit IV per short link. 
 
 Use Node.js 22.18 or newer and npm. The two projects build independently. Each serves only its own `dist/` folder. Links between projects open the hosted studios.
 
+### Codex Cloud and clean checkouts
+
+Use `sh scripts/cloud-setup.sh` from the repository root as the environment setup command. Allow npm registry access during setup. The script installs the locked dependencies, builds both browser apps and runs their unit tests. It needs no credentials and makes no deployments.
+
+After setup, run `npm --prefix web run dev` or `npm --prefix travel run dev` and open the printed address. Choose **Play sample** to work with fictional data. Each editor runs locally once its assets load. The browser checks below need Chrome and run separately.
+
 ### Home, Garmin and Strava
 
 From the repository root, run
@@ -94,7 +100,7 @@ npm run dev
 
 Open the local URL printed by Wrangler. You can test the samples without credentials or a Cloudflare deployment. For a static build, run `npm run build` and serve only `web/dist/` over HTTPS or localhost. A static-only host supports full links. Use Wrangler to enable short links.
 
-For a production build on a host with extensionless HTML routes, set `MOTION_SITE_URL` to your own HTTPS origin when building. This adds canonical URLs, preview metadata, structured data, robots.txt and a sitemap for the homepage and CSV guide. The default build works on static hosts without directing search engines to another deployment.
+For a production build on a host with extensionless HTML routes, set `MOTION_SITE_URL` to your own HTTPS origin when building. This adds canonical URLs, preview metadata, structured data, robots.txt and a sitemap for the chooser, Garmin studio and guides. The default build works on static hosts without directing search engines to another deployment.
 
 ### Travel
 
@@ -108,6 +114,8 @@ npm run dev
 ```
 
 Open [Travel on localhost](http://127.0.0.1:8790/). See [Travel tests](travel/README.md#check-the-build) for export and assistant checks.
+
+Serve `travel/dist/` at any path on a static host. The guide uses `./assistant.html`. For a site at the root of its own domain, set `TRAVEL_SITE_URL` to the HTTPS origin when building to add canonical URLs and social preview images.
 
 ### How the fitness studios work
 

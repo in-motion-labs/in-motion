@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#050913" />
     <meta name="referrer" content="no-referrer" />
-    <title>Make a travel recap with an assistant | In Motion</title>
+    <title>Google Maps Timeline Export Guide With AI Help | In Motion</title>
     <meta
       name="description"
       content="Get help turning your Google Maps Timeline into a travel video and story cards. Try the sample with an assistant and keep your Timeline JSON on your device."
     />
-    <link rel="canonical" href="https://travel.year-in-motion.workers.dev/assistant" />
+    <!-- preview -->
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script src="./theme.js"></script>
     <link rel="stylesheet" href="./style.css" />
@@ -50,8 +50,7 @@
           Guide me through exporting my Google Maps Timeline, reviewing routes and previewing the video.
           Only use Play sample for a walkthrough. I’ll handle sign-in, file selection, downloads and sharing.
           Keep my Timeline JSON, private places, private links and credentials out of chat.
-          <span>Follow the public guide at https://travel.year-in-motion.workers.dev/assistant</span>
-          <span>If it won’t open, use the steps at https://github.com/in-motion-labs/in-motion/tree/main/travel</span>
+          <span>Follow the public steps at https://github.com/in-motion-labs/in-motion/tree/main/travel</span>
         </p>
         <section class="promptActions" aria-label="Use this message">
           <button class="primary" id="copyPrompt" hidden>
@@ -100,6 +99,19 @@
           </li>
         </ol>
         <section>
+          <h2>Which Timeline file do I need?</h2>
+          <p>
+            If Google Takeout only shows Settings.json or EncryptedBackups.txt, export Timeline data
+            on the phone that recorded your journeys. Those two files lack the readable trips the
+            studio needs. Choose the exported JSON file outside any ZIP archive.
+          </p>
+          <p>
+            See Google’s export steps for
+            <a href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid&amp;hl=en" rel="noreferrer">Android</a>
+            or <a href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&amp;hl=en" rel="noreferrer">iPhone and iPad</a>.
+          </p>
+        </section>
+        <section>
           <h2>What can an assistant do?</h2>
           <p>
             An assistant can explain the steps or try the sample if it has browser access.
@@ -111,6 +123,7 @@
             Leave sign-in, file selection, privacy review, downloads and sharing to the person.
             Never request files, screenshots, location details, private links or credentials.
           </p>
+          <p><a href="./llms.txt">Plain-text guide for assistants</a></p>
           <a href="https://github.com/in-motion-labs/in-motion/tree/main/travel" rel="noreferrer">Read the public Travel guide on GitHub</a>
         </section>
       </article>

@@ -56,6 +56,9 @@ try {
   const plain = await open(false);
   assert.equal(await plain.getAttribute('header .brand', 'href'), 'https://my.year-in-motion.workers.dev/');
   assert.equal(await plain.getAttribute('header .plain', 'href'), './');
+  assert.equal(await plain.locator('a[href="./llms.txt"]').count(), 1);
+  assert.match(await plain.innerText('article'), /Settings\.json or EncryptedBackups\.txt/);
+  assert.equal(await plain.locator('a[href^="https://support.google.com/maps/"]').count(), 2);
   assert.deepEqual(await plain.locator('.agentLinks a').allTextContents(), Object.keys(providers));
   assert.deepEqual(
     await plain.locator('.agentLinks a').evaluateAll((links) => links.map((a) => a.href)),
@@ -77,7 +80,6 @@ try {
   const message = await page.innerText('#assistantPrompt');
   assert.doesNotMatch(message, /private-test|[?#]/);
   assert.deepEqual(message.match(/https:\/\/\S+/g), [
-    'https://travel.year-in-motion.workers.dev/assistant',
     'https://github.com/in-motion-labs/in-motion/tree/main/travel',
   ]);
   await page.click('#copyPrompt');

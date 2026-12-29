@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { siteFiles } from '../discovery.mjs';
 import {
   coord,
   distance,
@@ -12,6 +13,37 @@ import {
   amount,
 } from '../src/data.mjs';
 const lookup = gazetteer(JSON.parse(readFileSync('media/cities.txt')));
+test('Travel pages work under a local subdirectory and use only an explicit origin for previews', async () => {
+  const local = await siteFiles();
+  assert.deepEqual([...local.keys()], ['index.html', 'assistant.html', 'llms.txt']);
+  assert.match(local.get('index.html'), /href="\.\/assistant\.html"/);
+  assert.match(local.get('assistant.html'), /href="\.\/llms\.txt"/);
+  assert.match(local.get('llms.txt'), /\(\.\/assistant\.html\)/);
+  assert.match(local.get('llms.txt'), /Timeline files.*out of chat/);
+  const origin = 'https://example.org';
+  for (const site of ['https://user@example.org', 'http://example.org', origin + '/path', origin + '?q=1'])
+    await assert.rejects(siteFiles(site));
+  const hosted = await siteFiles(origin + '/');
+  for (const [file, path] of [['index.html', '/'], ['assistant.html', '/assistant.html']]) {
+    const page = local.get(file);
+    assert.doesNotMatch(page, /rel="canonical"|property="og:url"|travel\.year-in-motion\.workers\.dev/);
+    assert.match(page, /<title>Google Maps Timeline [^<]+<\/title>/);
+    assert.match(page, /property="og:title"/);
+    const html = hosted.get(file);
+    assert.ok(html.includes('rel="canonical" href="' + origin + path + '"'));
+    assert.ok(html.includes('property="og:url" content="' + origin + path + '"'));
+    assert.ok(html.includes('property="og:image" content="' + origin + '/travel.jpg"'));
+    assert.ok(hosted.get('llms.txt').includes('](' + origin + path + ')'));
+  }
+  const schema = (pages) => JSON.parse(pages.get('index.html').match(
+    /<script type="application\/ld\+json">([^<]+)<\/script>/,
+  )[1]);
+  assert.equal(schema(local).isAccessibleForFree, true);
+  assert.equal(schema(local).url, undefined);
+  assert.equal(schema(hosted).url, origin + '/');
+  assert.equal(schema(hosted).image, origin + '/travel.jpg');
+});
+
 test('Android reads only distances, uses local days and discards precise points', () => {
   const seg = {
     startTime: '2025-12-14T23:30:00Z',
